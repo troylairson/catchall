@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import type { Board, Person } from '../../shared/types';
+import { EVERYONE, type Board, type Person } from '../../shared/types';
+import { tappedEmptySpace } from './QuickAdd';
+import type { AddFn } from './TodayView';
 import { addDays, dateRange, dayOfMonth, monthName, shortDate, startOfWeek, weekdayName } from '../../shared/dates';
 import { useBoard } from '../api';
 import { activeTrip, colorVar, familyTrip, itemsFor, personalTrip, type DayItem } from '../lib';
@@ -34,7 +36,7 @@ function rangeLabel(from: string, to: string): string {
 }
 
 /** The week grid with arrows to page through weeks. Starts on the current week. */
-export function WeekView({ board }: { board: Board }) {
+export function WeekView({ board, onAdd }: { board: Board; onAdd?: AddFn }) {
   const [offset, setOffset] = useState(0);
   const from = addDays(startOfWeek(board.today), offset * 7);
   const to = addDays(from, 6);
@@ -53,12 +55,12 @@ export function WeekView({ board }: { board: Board }) {
         <button className="icon-btn" onClick={() => setOffset(o => o + 1)} aria-label="Next week">›</button>
         {offset !== 0 && <button className="link-btn" onClick={() => setOffset(0)}>Back to this week</button>}
       </div>
-      {shown ? <WeekGrid board={shown} /> : <p className="empty">{other.error ?? 'Loading…'}</p>}
+      {shown ? <WeekGrid board={shown} onAdd={onAdd} /> : <p className="empty">{other.error ?? 'Loading…'}</p>}
     </div>
   );
 }
 
-function WeekGrid({ board }: { board: Board }) {
+function WeekGrid({ board, onAdd }: { board: Board; onAdd?: AddFn }) {
   // Always one week, even when the board also loaded the next day.
   const days = dateRange(board.from, addDays(board.from, 6));
   const hasFamily = days.some(d => itemsFor(board, d, null).length > 0 || familyTrip(board, d));
@@ -70,7 +72,11 @@ function WeekGrid({ board }: { board: Board }) {
       {days.map(d => {
         const off = board.schoolDays.find(s => s.date === d && s.kind === 'no_school');
         return (
-          <div key={d} className={`wk-head${d === board.today ? ' today' : ''}`}>
+          <div key={d} className={`wk-head${d === board.today ? ' today' : ''}${onAdd ? ' can-add' : ''}`}
+            role={onAdd ? 'button' : undefined} tabIndex={onAdd ? 0 : undefined}
+            aria-label={onAdd ? `Add an event for everyone on ${shortDate(d)}` : undefined}
+            onClick={() => onAdd?.(EVERYONE, d)}
+            onKeyDown={e => { if (onAdd && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onAdd(EVERYONE, d); } }}>
             <div className="wk-dow">{weekdayName(d, true)}</div>
             <div className="wk-num">{dayOfMonth(d)}</div>
             {off && <div className="wk-school" title={off.label}>No school</div>}
@@ -98,7 +104,8 @@ function WeekGrid({ board }: { board: Board }) {
           }
           const items = itemsFor(board, d, person?.id ?? null);
           cells.push(
-            <div key={d} className={`wk-cell${d === board.today ? ' today' : ''}`}>
+            <div key={d} className={`wk-cell${d === board.today ? ' today' : ''}${onAdd ? ' can-add' : ''}`}
+              onClick={e => { if (onAdd && tappedEmptySpace(e.target)) onAdd(person?.id ?? EVERYONE, d); }}>
               {items.map(it => <Chip key={it.key} item={it} person={person ?? undefined} />)}
             </div>,
           );
