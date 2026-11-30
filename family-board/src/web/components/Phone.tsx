@@ -1,14 +1,16 @@
 import { useState } from 'react';
-import type { Board } from '../../shared/types';
+import { EVERYONE, type Board } from '../../shared/types';
 import { addDays, dayOfMonth, monthName, startOfWeek, weekdayName } from '../../shared/dates';
 import { useBoard, useNow } from '../api';
 import { awayOn, colorVar, dinnerOn, itemsOn, nowMinutes, personById } from '../lib';
 import { AwayMark, Avatar } from './Avatar';
 import { TodoCheck } from './TodoCheck';
+import { QuickAdd, type QuickAddTarget } from './QuickAdd';
 
 export function PhoneAgenda({ today }: { today: string }) {
   const [day, setDay] = useState(today);
   const [hidden, setHidden] = useState<Set<string>>(new Set());
+  const [adding, setAdding] = useState<QuickAddTarget | null>(null);
   const week = startOfWeek(day);
   const { board, error } = useBoard({ from: week, to: addDays(week, 6) });
   const now = useNow();
@@ -57,6 +59,9 @@ export function PhoneAgenda({ today }: { today: string }) {
           <span className="dot family" />Family
         </button>
       </div>
+
+      <button className="primary phone-add" onClick={() => setAdding({ personId: EVERYONE, date: day })}>+ Add event</button>
+      {adding && <QuickAdd board={board} target={adding} onClose={() => setAdding(null)} />}
 
       <div className="agenda">
         {items.length === 0 && <p className="empty">Nothing on the calendar.</p>}

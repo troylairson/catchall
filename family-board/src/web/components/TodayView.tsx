@@ -3,6 +3,7 @@ import { addDays, formatTime, shortDate } from '../../shared/dates';
 import { colorVar, dinnerOn, familyTrip, itemsFor, nowMinutes, personalTrip, personById, tripProgress, type DayItem } from '../lib';
 import { Avatar } from './Avatar';
 import { TodoCheck } from './TodoCheck';
+import { tappedEmptySpace } from './QuickAdd';
 
 function ItemCard({ item, past, next, color }: { item: DayItem; past: boolean; next: boolean; color: React.CSSProperties }) {
   if (item.kind === 'todo') {
@@ -50,7 +51,7 @@ function NowLine({ label }: { label: string }) {
   return <div className="now-line"><span>{label}</span></div>;
 }
 
-function Column({ board, person, now }: { board: Board; person: Person; now: Date }) {
+function Column({ board, person, now, onAdd }: { board: Board; person: Person; now: Date; onAdd?: AddFn }) {
   const today = board.today;
   const items = itemsFor(board, today, person.id);
   // The whole family's trip shows once above the columns, not in each one.
@@ -72,7 +73,8 @@ function Column({ board, person, now }: { board: Board; person: Person; now: Dat
 
   const count = items.filter(i => i.status === 'on').length;
   return (
-    <section className={`col${trip ? ' away' : ''}`} style={colorVar(person)} aria-label={person.name}>
+    <section className={`col${trip ? ' away' : ''}${onAdd ? ' can-add' : ''}`} style={colorVar(person)} aria-label={person.name}
+      onClick={e => { if (onAdd && tappedEmptySpace(e.target)) onAdd(person.id, today); }}>
       <header className="col-head">
         <Avatar person={person} away={!!trip} />
         <div>
@@ -85,6 +87,7 @@ function Column({ board, person, now }: { board: Board; person: Person; now: Dat
       {trip && <TripCard board={board} tripId={trip.id} />}
       <div className="col-body">
         {body}
+        {onAdd && <button type="button" className="col-add" onClick={() => onAdd(person.id, today)}>+ Add</button>}
         <TomorrowList board={board} personId={person.id} />
       </div>
     </section>
@@ -107,7 +110,10 @@ function TripCard({ board, tripId, wide }: { board: Board; tripId: string; wide?
   );
 }
 
-export function TodayView({ board, now }: { board: Board; now: Date }) {
+/** Opens the add form for a person (or EVERYONE) on a date. */
+export type AddFn = (personId: string, date: string) => void;
+
+export function TodayView({ board, now, onAdd }: { board: Board; now: Date; onAdd?: AddFn }) {
   const family = itemsFor(board, board.today, null);
   const noSchool = board.schoolDays.find(d => d.date === board.today && d.kind !== 'info');
   const vacation = familyTrip(board, board.today);
@@ -131,7 +137,7 @@ export function TodayView({ board, now }: { board: Board; now: Date }) {
         </div>
       )}
       <div className="cols" style={{ '--n': board.people.length } as React.CSSProperties}>
-        {board.people.map(p => <Column key={p.id} board={board} person={p} now={now} />)}
+        {board.people.map(p => <Column key={p.id} board={board} person={p} now={now} onAdd={onAdd} />)}
       </div>
     </div>
   );

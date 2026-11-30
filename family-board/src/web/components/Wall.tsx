@@ -7,6 +7,7 @@ import { AwayMark, Avatar, Sleeps } from './Avatar';
 import { TodayView } from './TodayView';
 import { WeekView } from './WeekView';
 import { KidsView } from './KidsView';
+import { QuickAdd, type QuickAddTarget } from './QuickAdd';
 import { MealsView } from './Meals';
 import { ListsView } from './Lists';
 
@@ -160,6 +161,7 @@ function useWakeLock() {
 export function Wall({ board, stale, loadedAt }: { board: Board; stale: boolean; loadedAt: Date | null }) {
   const now = useNow(15_000);
   const [view, setView] = useState<View>('today');
+  const [adding, setAdding] = useState<QuickAddTarget | null>(null);
   const [idle, setIdle] = useState(false);
   const lastTouch = useRef(Date.now());
   useWakeLock();
@@ -216,8 +218,8 @@ export function Wall({ board, stale, loadedAt }: { board: Board; stale: boolean;
       )}
 
       <main className="wall-view">
-        {view === 'today' && <TodayView board={board} now={now} />}
-        {view === 'week' && <WeekView board={board} />}
+        {view === 'today' && <TodayView board={board} now={now} onAdd={(personId, date) => setAdding({ personId, date })} />}
+        {view === 'week' && <WeekView board={board} onAdd={(personId, date) => setAdding({ personId, date })} />}
         {view === 'kids' && <KidsView board={board} />}
         {view === 'meals' && <MealsView board={board} />}
         {view === 'lists' && <ListsView board={board} />}
@@ -234,6 +236,7 @@ export function Wall({ board, stale, loadedAt }: { board: Board; stale: boolean;
         <a className="dock-link" href="#/settings">Settings</a>
       </nav>
 
+      {adding && <QuickAdd board={board} target={adding} onClose={() => setAdding(null)} />}
       {idle && <IdleScreen board={board} now={now} onWake={() => { lastTouch.current = Date.now(); setIdle(false); }} />}
     </div>
   );
