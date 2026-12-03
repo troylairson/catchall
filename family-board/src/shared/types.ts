@@ -242,6 +242,10 @@ export interface Weather {
   high: number;
   low: number;
   description: string;
+  /** Open-Meteo / WMO weather code, used to pick an icon. */
+  code?: number;
+  /** False between sunset and sunrise, so a clear night shows a moon. */
+  isDay?: boolean;
   fetchedAt: string;
 }
 

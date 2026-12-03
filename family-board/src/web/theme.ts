@@ -32,6 +32,19 @@ export function useThemeChoice(): ThemeChoice {
   return choice;
 }
 
+/** Whether this screen is showing the dark theme right now. */
+export function isDarkNow(choice: ThemeChoice, board: Board | null): boolean {
+  if (choice === 'dark') return true;
+  if (choice === 'light') return false;
+  if (choice === 'night') return !!board && isDimTime(board, new Date());
+  try { return window.matchMedia('(prefers-color-scheme: dark)').matches; } catch { return false; }
+}
+
+/** One tap: switch this screen to the other theme (and keep it there). */
+export function toggleTheme(board: Board | null): void {
+  setThemeChoice(isDarkNow(getThemeChoice(), board) ? 'light' : 'dark');
+}
+
 /** Applies the choice to the page. "Dark at night" follows the wall's dim hours. */
 export function useApplyTheme(board: Board | null): void {
   const choice = useThemeChoice();
