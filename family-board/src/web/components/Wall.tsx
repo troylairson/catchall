@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Board } from '../../shared/types';
 import { addDays, dayOfMonth, formatTime, monthName, weekdayName } from '../../shared/dates';
-import { awayOn, dinnerOn, isDimTime, itemsOn, nowMinutes, personById, tripProgress } from '../lib';
+import { awayOn, dinnerOn, isDimTime, itemsOn, nowMinutes, personById, tripProgress, type DayItem } from '../lib';
 import { useNow } from '../api';
+import { ThemeIcon, WeatherIcon } from './Icons';
+import { isDarkNow, toggleTheme, useThemeChoice } from '../theme';
 import { AwayMark, Avatar, Sleeps } from './Avatar';
 import { TodayView } from './TodayView';
 import { WeekView } from './WeekView';
 import { KidsView } from './KidsView';
 import { QuickAdd, type QuickAddTarget } from './QuickAdd';
+import { DetailsContext, EventDetails } from './EventDetails';
 import { MealsView } from './Meals';
 import { ListsView } from './Lists';
 
@@ -41,6 +44,18 @@ function AwayBanners({ board }: { board: Board }) {
   );
 }
 
+/** A sun/moon button in the corner of the clock screen: one tap switches light and dark. */
+function ThemeSwitch({ board }: { board: Board }) {
+  const choice = useThemeChoice();
+  const dark = isDarkNow(choice, board);
+  return (
+    <button type="button" className="theme-switch" onClick={() => toggleTheme(board)}
+      aria-label={dark ? 'Switch to light' : 'Switch to dark'} title={dark ? 'Switch to light' : 'Switch to dark'}>
+      <ThemeIcon dark={dark} />
+    </button>
+  );
+}
+
 function IdleScreen({ board, now, onWake }: { board: Board; now: Date; onWake: () => void }) {
   const c = clock(board, now);
   const { minutes } = nowMinutes(board, now);
@@ -67,7 +82,11 @@ function IdleScreen({ board, now, onWake }: { board: Board; now: Date; onWake: (
         <div className="idle-clock">{c.time}<span>{c.ampm}</span></div>
         <div className="idle-date">{weekdayName(board.today)}, {monthName(board.today)} {dayOfMonth(board.today)}</div>
         {board.weather && (
-          <div className="idle-wx"><b>{board.weather.temperature}°</b> {board.weather.description} · high {board.weather.high}°, low {board.weather.low}°</div>
+          <div className="idle-wx">
+            <WeatherIcon code={board.weather.code} isDay={board.weather.isDay} size={64} />
+            <b>{board.weather.temperature}°</b>
+            <span>{board.weather.description} · high {board.weather.high}°, low {board.weather.low}°</span>
+          </div>
         )}
       </div>
       <div className="idle-side">
@@ -162,6 +181,7 @@ export function Wall({ board, stale, loadedAt }: { board: Board; stale: boolean;
   const now = useNow(15_000);
   const [view, setView] = useState<View>('today');
   const [adding, setAdding] = useState<QuickAddTarget | null>(null);
+  const [detail, setDetail] = useState<{ item: DayItem; board: Board } | null>(null);
   const [idle, setIdle] = useState(false);
   const lastTouch = useRef(Date.now());
   useWakeLock();
@@ -200,7 +220,7 @@ export function Wall({ board, stale, loadedAt }: { board: Board; stale: boolean;
         <div className="topbar-right">
           {board.weather && (
             <div className="weather">
-              <div className="wx-t">{board.weather.temperature}°</div>
+              <div className="wx-t"><WeatherIcon code={board.weather.code} isDay={board.weather.isDay} size={36} />{board.weather.temperature}°</div>
               <div className="wx-d">{board.weather.description} · high {board.weather.high}°</div>
             </div>
           )}
@@ -217,6 +237,7 @@ export function Wall({ board, stale, loadedAt }: { board: Board; stale: boolean;
         </div>
       )}
 
+      <DetailsContext.Provider value={(item, from) => setDetail({ item, board: from })}>
       <main className="wall-view">
         {view === 'today' && <TodayView board={board} now={now} onAdd={(personId, date) => setAdding({ personId, date })} />}
         {view === 'week' && <WeekView board={board} onAdd={(personId, date) => setAdding({ personId, date })} />}
@@ -224,6 +245,8 @@ export function Wall({ board, stale, loadedAt }: { board: Board; stale: boolean;
         {view === 'meals' && <MealsView board={board} />}
         {view === 'lists' && <ListsView board={board} />}
       </main>
+      </DetailsContext.Provider>
+      {detail && <EventDetails board={detail.board} item={detail.item} onClose={() => setDetail(null)} />}
 
       <nav className="dock" aria-label="Board views">
         {(Object.keys(VIEW_LABELS) as View[]).map(v => (
@@ -238,6 +261,7 @@ export function Wall({ board, stale, loadedAt }: { board: Board; stale: boolean;
 
       {adding && <QuickAdd board={board} target={adding} onClose={() => setAdding(null)} />}
       {idle && <IdleScreen board={board} now={now} onWake={() => { lastTouch.current = Date.now(); setIdle(false); }} />}
+      {idle && <ThemeSwitch board={board} />}
     </div>
   );
 }

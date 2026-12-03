@@ -419,3 +419,68 @@ a.act-name:hover { text-decoration: underline; }
 .sheet h2 { font-size: 22px; }
 .sheet-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 @media (max-width: 420px) { .sheet-row { grid-template-columns: 1fr; } }
+
+/* Event details */
+.tappable { cursor: pointer; }
+.ev.tappable:hover, .ev.tappable:focus-visible { filter: brightness(.97); }
+.details-off { margin: 0; color: var(--warn); font-weight: 600; }
+.details-list { margin: 0; display: grid; gap: 10px; }
+.details-list > div { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 10px; align-items: baseline; }
+.details-list dt { font-size: 13px; font-weight: 700; color: var(--muted); }
+.details-list dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.details-list dd.row { gap: 12px; }
+.details-list dd .row { gap: 6px; }
+.details-notes { white-space: pre-wrap; max-height: 9em; overflow-y: auto; font-size: 15px; }
+
+/* Clock screen, sized to fill the display. Sizes follow both width and height (the
+   smaller wins), so it fills an iPad without overflowing a short or very wide screen. */
+.idle { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 4vw; padding: 6vh 5vw 8vh; }
+/* "12:59 PM" is about 3em wide, and the clock's column is about 54vw, so 17.5vw always fits. */
+.idle .idle-clock { font-size: min(17.5vw, 34vh); line-height: .85; letter-spacing: -0.045em; white-space: nowrap; }
+.idle .idle-clock span { font-size: .22em; margin-left: .15em; }
+.idle .idle-date { font-size: clamp(22px, min(3.6vw, 5.6vh), 60px); margin-top: .5em; }
+.idle .idle-wx { display: flex; align-items: center; gap: .5em; flex-wrap: wrap; margin-top: .8em;
+  font-size: clamp(17px, min(2.3vw, 3.6vh), 36px); color: var(--muted); }
+.idle .idle-wx b { font-size: 1.7em; color: var(--ink); margin-right: 0; }
+.idle .idle-wx .weather-icon { width: 2.6em; height: 2.6em; flex: none; }
+.idle .idle-side { gap: clamp(8px, 1.4vh, 14px); }
+.idle .idle-side h2 { font-size: clamp(13px, min(1.5vw, 2.2vh), 20px); margin-top: clamp(16px, 4.5vh, 48px); }
+.idle .idle-side h2:first-child { margin-top: 0; }
+.idle .idle-up, .idle .idle-note { font-size: clamp(17px, min(2.3vw, 3.5vh), 34px); }
+.idle .idle-time { min-width: 5em; }
+.idle .avatar-sm { width: 1.3em; height: 1.3em; font-size: .62em; }
+.idle .idle-up .avatar-sm { font-size: .6em; }
+.idle .idle-box { width: .9em; height: .9em; border-radius: .25em; }
+.idle .idle-due { font-size: .6em; }
+.idle .idle-more { font-size: .75em; }
+.idle .idle-hint { font-size: clamp(13px, 1.8vh, 18px); bottom: 2.5vh; }
+
+/* Sun/moon switch on the clock screen */
+.theme-switch { position: absolute; z-index: 15; min-height: 0; width: 56px; height: 56px; padding: 0; border-radius: 50%;
+  top: calc(2.5vh + env(safe-area-inset-top, 0px)); right: calc(2.5vw + env(safe-area-inset-right, 0px));
+  background: var(--surface); border: 1px solid var(--line); color: var(--ink); box-shadow: 0 4px 16px -8px rgba(0, 0, 0, .4); }
+
+/* Weather icons */
+:root { --sun: #F0A419; --moon: #8A93B8; --cloud: #AEB7C6; --rain: #2F7FD6; --snow: #5E8FC6; --bolt: #E8B210; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --sun: #FFC247; --moon: #D7DCF0; --cloud: #7D889C; --rain: #6AAEF5; --snow: #DDEBFA; --bolt: #FFD23F; } }
+:root[data-theme="dark"] { --sun: #FFC247; --moon: #D7DCF0; --cloud: #7D889C; --rain: #6AAEF5; --snow: #DDEBFA; --bolt: #FFD23F; }
+.weather-icon { flex: none; }
+.ic-sun circle { fill: var(--sun); }
+.ic-sun line { stroke: var(--sun); stroke-width: 3; stroke-linecap: round; }
+.ic-moon { fill: var(--moon); }
+.ic-cloud { fill: var(--cloud); }
+.ic-fog line, .ic-rain line { stroke-width: 3; stroke-linecap: round; }
+.ic-fog line { stroke: var(--cloud); }
+.ic-rain line { stroke: var(--rain); }
+.ic-snow circle { fill: var(--snow); stroke: var(--cloud); stroke-width: 1; }
+.ic-bolt { fill: var(--bolt); }
+.theme-switch .ic-moon { fill: var(--ink); }
+.wx-t { display: flex; align-items: center; gap: 6px; justify-content: flex-end; }
+/* An iPad held upright: clock on top, the list below. */
+@media (orientation: portrait) {
+  .idle { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 3vh; padding-top: 9vh; }
+  .idle .idle-clock { font-size: min(26vw, 16vh); }
+  .idle .idle-date { font-size: clamp(20px, 4.2vw, 46px); }
+  .idle .idle-wx, .idle .idle-up, .idle .idle-note { font-size: clamp(16px, 2.8vw, 28px); }
+  .idle .idle-side h2 { margin-top: clamp(10px, 2vh, 24px); }
+}

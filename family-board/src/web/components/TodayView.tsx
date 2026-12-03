@@ -4,14 +4,17 @@ import { colorVar, dinnerOn, familyTrip, itemsFor, nowMinutes, personalTrip, per
 import { Avatar } from './Avatar';
 import { TodoCheck } from './TodoCheck';
 import { tappedEmptySpace } from './QuickAdd';
+import { detailsProps, useOpenDetails } from './EventDetails';
 
-function ItemCard({ item, past, next, color }: { item: DayItem; past: boolean; next: boolean; color: React.CSSProperties }) {
+function ItemCard({ board, item, past, next, color }: { board: Board; item: DayItem; past: boolean; next: boolean; color: React.CSSProperties }) {
+  const open = useOpenDetails();
   if (item.kind === 'todo') {
     return <TodoCheck itemId={item.itemId!} done={!!item.done} title={item.title} detail={item.timeLabel} className="ev-todo" style={color} />;
   }
   const off = item.status !== 'on';
   return (
-    <div className={`ev${past ? ' past' : ''}${next ? ' next' : ''}${off ? ' off' : ''}`} style={color}>
+    <div className={`ev${past ? ' past' : ''}${next ? ' next' : ''}${off ? ' off' : ''}${open ? ' tappable' : ''}`} style={color}
+      {...detailsProps(open, item, board)}>
       <div className="ev-time">
         <span>{item.timeLabel}</span>
         {next && <span className="ev-next">Next</span>}
@@ -64,10 +67,10 @@ function Column({ board, person, now, onAdd }: { board: Board; person: Person; n
 
   let lineShown = !isToday;
   const body: React.ReactNode[] = [];
-  items.filter(i => i.allDay).forEach(i => body.push(<ItemCard key={i.key} item={i} past={false} next={false} color={colorVar(person)} />));
+  items.filter(i => i.allDay).forEach(i => body.push(<ItemCard key={i.key} board={board} item={i} past={false} next={false} color={colorVar(person)} />));
   timed.forEach((i, idx) => {
     if (!lineShown && i.minutes >= minutes) { body.push(<NowLine key="now" label={nowLabel} />); lineShown = true; }
-    body.push(<ItemCard key={i.key} item={i} past={isToday && i.endMinutes < minutes} next={idx === nextIdx} color={colorVar(person)} />);
+    body.push(<ItemCard key={i.key} board={board} item={i} past={isToday && i.endMinutes < minutes} next={idx === nextIdx} color={colorVar(person)} />);
   });
   if (!lineShown) body.push(<NowLine key="now" label={nowLabel} />);
 

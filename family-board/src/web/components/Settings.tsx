@@ -63,9 +63,13 @@ function PersonCard({ person }: { person: Person }) {
         {warning && <p className="hint warn">{warning}</p>}
       </fieldset>
       <div className="field">
-        <label htmlFor={`${id}-kw`}>Words that mean {draft.name || 'this person'} on the shared calendar</label>
+        <label htmlFor={`${id}-kw`}>Words that mean {draft.name || 'this person'} in synced calendars</label>
         <input id={`${id}-kw`} value={keywords} placeholder="e.g. 🏀, piano" onChange={e => setKeywords(e.target.value)} />
-        <p className="hint">Their name always counts. Separate extra words with commas.</p>
+        <p className="hint">
+          For events from iCloud or Google, which don’t say who they’re for: a title with {draft.name ? `${draft.name}’s` : 'their'} name,
+          or one of these words, goes to {draft.name ? `${draft.name}’s` : 'their'} column. Events you add on the board use the Who choice instead.
+          Separate words with commas.
+        </p>
       </div>
       <div className="row"><button className="primary">Save {draft.name || 'person'}</button>{view}</div>
     </form>
