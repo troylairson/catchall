@@ -2,15 +2,17 @@ import { useState } from 'react';
 import { EVERYONE, type Board } from '../../shared/types';
 import { addDays, dayOfMonth, monthName, startOfWeek, weekdayName } from '../../shared/dates';
 import { useBoard, useNow } from '../api';
-import { awayOn, colorVar, dinnerOn, itemsOn, nowMinutes, personById } from '../lib';
+import { awayOn, colorVar, dinnerOn, itemsOn, nowMinutes, personById, type DayItem } from '../lib';
 import { AwayMark, Avatar } from './Avatar';
 import { TodoCheck } from './TodoCheck';
 import { QuickAdd, type QuickAddTarget } from './QuickAdd';
+import { EventDetails, detailsProps } from './EventDetails';
 
 export function PhoneAgenda({ today }: { today: string }) {
   const [day, setDay] = useState(today);
   const [hidden, setHidden] = useState<Set<string>>(new Set());
   const [adding, setAdding] = useState<QuickAddTarget | null>(null);
+  const [detail, setDetail] = useState<{ item: DayItem; board: Board } | null>(null);
   const week = startOfWeek(day);
   const { board, error } = useBoard({ from: week, to: addDays(week, 6) });
   const now = useNow();
@@ -62,6 +64,7 @@ export function PhoneAgenda({ today }: { today: string }) {
 
       <button className="primary phone-add" onClick={() => setAdding({ personId: EVERYONE, date: day })}>+ Add event</button>
       {adding && <QuickAdd board={board} target={adding} onClose={() => setAdding(null)} />}
+      {detail && <EventDetails board={detail.board} item={detail.item} onClose={() => setDetail(null)} />}
 
       <div className="agenda">
         {items.length === 0 && <p className="empty">Nothing on the calendar.</p>}
@@ -78,7 +81,8 @@ export function PhoneAgenda({ today }: { today: string }) {
             );
           }
           return (
-            <div key={i.key} className={`agenda-item${past ? ' past' : ''}${off ? ' off' : ''}`} style={colorVar(people[0])}>
+            <div key={i.key} className={`agenda-item tappable${past ? ' past' : ''}${off ? ' off' : ''}`} style={colorVar(people[0])}
+              {...detailsProps((item, from) => setDetail({ item, board: from }), i, board)}>
               <span className="agenda-time">{i.allDay ? 'All day' : i.timeLabel.split('–')[0]}</span>
               <div className="agenda-body">
                 <div className="agenda-title">{i.icon} {i.title}</div>

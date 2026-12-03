@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Board } from '../../shared/types';
 import { addDays, dayOfMonth, formatTime, monthName, weekdayName } from '../../shared/dates';
-import { awayOn, dinnerOn, isDimTime, itemsOn, nowMinutes, personById, tripProgress } from '../lib';
+import { awayOn, dinnerOn, isDimTime, itemsOn, nowMinutes, personById, tripProgress, type DayItem } from '../lib';
 import { useNow } from '../api';
 import { AwayMark, Avatar, Sleeps } from './Avatar';
 import { TodayView } from './TodayView';
 import { WeekView } from './WeekView';
 import { KidsView } from './KidsView';
 import { QuickAdd, type QuickAddTarget } from './QuickAdd';
+import { DetailsContext, EventDetails } from './EventDetails';
 import { MealsView } from './Meals';
 import { ListsView } from './Lists';
 
@@ -162,6 +163,7 @@ export function Wall({ board, stale, loadedAt }: { board: Board; stale: boolean;
   const now = useNow(15_000);
   const [view, setView] = useState<View>('today');
   const [adding, setAdding] = useState<QuickAddTarget | null>(null);
+  const [detail, setDetail] = useState<{ item: DayItem; board: Board } | null>(null);
   const [idle, setIdle] = useState(false);
   const lastTouch = useRef(Date.now());
   useWakeLock();
@@ -217,6 +219,7 @@ export function Wall({ board, stale, loadedAt }: { board: Board; stale: boolean;
         </div>
       )}
 
+      <DetailsContext.Provider value={(item, from) => setDetail({ item, board: from })}>
       <main className="wall-view">
         {view === 'today' && <TodayView board={board} now={now} onAdd={(personId, date) => setAdding({ personId, date })} />}
         {view === 'week' && <WeekView board={board} onAdd={(personId, date) => setAdding({ personId, date })} />}
@@ -224,6 +227,8 @@ export function Wall({ board, stale, loadedAt }: { board: Board; stale: boolean;
         {view === 'meals' && <MealsView board={board} />}
         {view === 'lists' && <ListsView board={board} />}
       </main>
+      </DetailsContext.Provider>
+      {detail && <EventDetails board={detail.board} item={detail.item} onClose={() => setDetail(null)} />}
 
       <nav className="dock" aria-label="Board views">
         {(Object.keys(VIEW_LABELS) as View[]).map(v => (

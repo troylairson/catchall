@@ -1,22 +1,24 @@
 import { useState } from 'react';
 import { EVERYONE, type Board, type Person } from '../../shared/types';
 import { tappedEmptySpace } from './QuickAdd';
+import { detailsProps, useOpenDetails } from './EventDetails';
 import type { AddFn } from './TodayView';
 import { addDays, dateRange, dayOfMonth, monthName, shortDate, startOfWeek, weekdayName } from '../../shared/dates';
 import { useBoard } from '../api';
 import { activeTrip, colorVar, familyTrip, itemsFor, personalTrip, type DayItem } from '../lib';
 import { Avatar } from './Avatar';
 
-function Chip({ item, person }: { item: DayItem; person?: Person }) {
+function Chip({ board, item, person }: { board: Board; item: DayItem; person?: Person }) {
+  const open = useOpenDetails();
   if (item.status !== 'on') {
     return (
-      <div className="chip off" style={colorVar(person)} title={item.reason}>
+      <div className={`chip off${open ? ' tappable' : ''}`} style={colorVar(person)} title={item.reason} {...detailsProps(open, item, board)}>
         <b>No {item.title.toLowerCase()}</b>{item.reason}
       </div>
     );
   }
   return (
-    <div className={`chip${item.note ? ' changed' : ''}`} style={colorVar(person)}>
+    <div className={`chip${item.note ? ' changed' : ''}${open && item.kind !== 'todo' ? ' tappable' : ''}`} style={colorVar(person)} {...detailsProps(open, item, board)}>
       <b>{item.allDay ? 'All day' : item.timeLabel.split('–')[0]}</b>
       {item.icon && `${item.icon} `}{item.title}
     </div>
@@ -106,7 +108,7 @@ function WeekGrid({ board, onAdd }: { board: Board; onAdd?: AddFn }) {
           cells.push(
             <div key={d} className={`wk-cell${d === board.today ? ' today' : ''}${onAdd ? ' can-add' : ''}`}
               onClick={e => { if (onAdd && tappedEmptySpace(e.target)) onAdd(person?.id ?? EVERYONE, d); }}>
-              {items.map(it => <Chip key={it.key} item={it} person={person ?? undefined} />)}
+              {items.map(it => <Chip key={it.key} board={board} item={it} person={person ?? undefined} />)}
             </div>,
           );
         }

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { EVERYONE, type Board } from '../../shared/types';
-import { shortDate } from '../../shared/dates';
+import { EVERYONE, type Board, type CalendarEvent } from '../../shared/types';
+import { shortDate, toZoned } from '../../shared/dates';
 import { api } from '../api';
 
 export interface QuickAddTarget {
@@ -15,15 +15,37 @@ export function tappedEmptySpace(target: EventTarget | null): boolean {
   return !(target instanceof Element && target.closest('button, a, input, select, textarea, label, .ev, .todo, .trip, .chip, .wk-trip'));
 }
 
-/** A small form for adding a one-off event for a person on a day. It saves as a manual
- *  event, so it can be edited later under Settings → Events. */
-export function QuickAdd({ board, target, onClose }: { board: Board; target: QuickAddTarget; onClose: () => void }) {
-  const [personId, setPersonId] = useState(target.personId);
-  const [date, setDate] = useState(target.date);
-  const [title, setTitle] = useState('');
-  const [startTime, setStartTime] = useState('');
-  const [endTime, setEndTime] = useState('');
-  const [location, setLocation] = useState('');
+/** The form's starting values: blank for a new event, or an existing board event's. */
+function initial(board: Board, target: QuickAddTarget, edit?: CalendarEvent) {
+  if (!edit) return { personId: target.personId, date: target.date, title: '', startTime: '', endTime: '', location: '' };
+  const tz = board.settings.timezone;
+  const start = edit.allDay ? null : toZoned(edit.start, tz);
+  const end = edit.allDay ? null : toZoned(edit.end, tz);
+  // Only show an end time the form can save: same day and after the start. An event that
+  // runs past midnight keeps its default length when the end is left empty.
+  const endTime = start && end && end.date === start.date && end.time > start.time ? end.time : '';
+  return {
+    personId: edit.personIds[0] ?? EVERYONE,
+    date: start ? start.date : edit.start,
+    title: edit.title,
+    startTime: start?.time ?? '',
+    endTime,
+    location: edit.location,
+  };
+}
+
+/** A small form for adding a one-off event for a person on a day, or editing one added on
+ *  the board. It saves as a manual event, also listed under Settings → Events. */
+export function QuickAdd({ board, target, onClose, edit }: {
+  board: Board; target: QuickAddTarget; onClose: () => void; edit?: CalendarEvent;
+}) {
+  const [init] = useState(() => initial(board, target, edit));
+  const [personId, setPersonId] = useState(init.personId);
+  const [date, setDate] = useState(init.date);
+  const [title, setTitle] = useState(init.title);
+  const [startTime, setStartTime] = useState(init.startTime);
+  const [endTime, setEndTime] = useState(init.endTime);
+  const [location, setLocation] = useState(init.location);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const titleRef = useRef<HTMLInputElement>(null);
@@ -45,13 +67,13 @@ export function QuickAdd({ board, target, onClose }: { board: Board; target: Qui
         setSaving(true);
         setError(null);
         try {
-          await api('POST', '/api/manual-events', {
-            personId, title, dates: [date], startTime: startTime || undefined, endTime: endTime || undefined, location,
-          });
+          const fields = { personId, title, startTime: startTime || undefined, endTime: endTime || undefined, location };
+          if (edit) await api('PUT', `/api/manual-events/${edit.id}`, { ...fields, date });
+          else await api('POST', '/api/manual-events', { ...fields, dates: [date] });
           onClose();
         } catch (err) { setError((err as Error).message); setSaving(false); }
       }}>
-        <h2 id="qa-heading">Add for {who}, {when}</h2>
+        <h2 id="qa-heading">{edit ? `Edit “${edit.title}”` : `Add for ${who}, ${when}`}</h2>
         <div className="field"><label htmlFor="qa-title">What</label>
           <input id="qa-title" ref={titleRef} value={title} placeholder="Dentist, field trip, buys lunch…" onChange={e => setTitle(e.target.value)} /></div>
         <div className="sheet-row">
@@ -73,10 +95,10 @@ export function QuickAdd({ board, target, onClose }: { board: Board; target: Qui
           <input id="qa-where" value={location} onChange={e => setLocation(e.target.value)} /></div>
         {error && <p className="status error" role="alert">{error}</p>}
         <div className="row">
-          <button className="primary" disabled={saving || !title.trim() || !date}>{saving ? 'Adding…' : 'Add event'}</button>
+          <button className="primary" disabled={saving || !title.trim() || !date}>{saving ? 'Saving…' : edit ? 'Save changes' : 'Add event'}</button>
           <button type="button" onClick={onClose}>Cancel</button>
         </div>
-        <p className="hint">Leave the time empty for an all-day item. To repeat it or edit it later, use Settings → Events.</p>
+        <p className="hint">Leave the time empty for an all-day item.{edit ? '' : ' Tap it later to edit or delete it; to make it repeat, use Settings → Events.'}</p>
       </form>
     </div>
   );

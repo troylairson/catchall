@@ -9,6 +9,12 @@ import { daysBetween, formatTime, shortDate, timeToMinutes, toZoned, zoneAbbrev 
 export interface DayItem {
   key: string;
   kind: 'event' | 'activity' | 'todo';
+  /** The day this item is shown on. */
+  date: string;
+  /** For events: the event, so its details can be opened. */
+  eventId?: string;
+  /** For activities: the activity, so its details can be opened. */
+  activityId?: string;
   /** For to-dos: the list item, so it can be checked off from any screen. */
   itemId?: string;
   done?: boolean;
@@ -33,7 +39,7 @@ function eventItem(e: CalendarEvent, date: string, board: Board): DayItem | null
   if (e.allDay) {
     if (!(e.start <= date && date < e.end)) return null;
     return {
-      key: `e-${e.id}`, kind: 'event', personIds: e.personIds, title: e.title, icon: '', allDay: true,
+      key: `e-${e.id}`, kind: 'event', date, eventId: e.id, personIds: e.personIds, title: e.title, icon: '', allDay: true,
       minutes: -1, endMinutes: -1, timeLabel: 'All day', location: e.location, status: 'on',
     };
   }
@@ -41,7 +47,7 @@ function eventItem(e: CalendarEvent, date: string, board: Board): DayItem | null
   if (start.date !== date) return null;
   const end = toZoned(e.end, tz);
   const item: DayItem = {
-    key: `e-${e.id}`, kind: 'event', personIds: e.personIds, title: e.title, icon: '', allDay: false,
+    key: `e-${e.id}`, kind: 'event', date, eventId: e.id, personIds: e.personIds, title: e.title, icon: '', allDay: false,
     minutes: start.minutes, endMinutes: end.date === date ? end.minutes : 24 * 60,
     timeLabel: formatTime(start.time), location: e.location, status: 'on',
   };
@@ -56,7 +62,7 @@ function eventItem(e: CalendarEvent, date: string, board: Board): DayItem | null
 
 function occurrenceItem(o: Occurrence): DayItem {
   return {
-    key: `a-${o.activityId}-${o.date}-${o.status}`, kind: 'activity', personIds: [o.personId],
+    key: `a-${o.activityId}-${o.date}-${o.status}`, kind: 'activity', date: o.date, activityId: o.activityId, personIds: [o.personId],
     title: o.name, icon: o.icon, allDay: false, minutes: timeToMinutes(o.startTime),
     endMinutes: timeToMinutes(o.endTime),
     timeLabel: `${formatTime(o.startTime)}–${formatTime(o.endTime)}`,
@@ -70,7 +76,7 @@ function todoItems(board: Board, date: string): DayItem[] {
   return board.items
     .filter(i => i.dueOn && (i.dueOn === date || (date === board.today && i.dueOn < date && !i.done)))
     .map(i => ({
-      key: `t-${i.id}`, kind: 'todo' as const, itemId: i.id, done: i.done, personIds: i.personId ? [i.personId] : [],
+      key: `t-${i.id}`, kind: 'todo' as const, date, itemId: i.id, done: i.done, personIds: i.personId ? [i.personId] : [],
       title: i.text, icon: '', allDay: true, minutes: -1, endMinutes: -1,
       timeLabel: i.dueOn! < date ? `Overdue · was due ${shortDate(i.dueOn!)}` : i.rrule ? `↻ ${describeRule(i.rrule)}` : 'To do',
       location: '', status: 'on' as const,

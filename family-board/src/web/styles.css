@@ -419,3 +419,15 @@ a.act-name:hover { text-decoration: underline; }
 .sheet h2 { font-size: 22px; }
 .sheet-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 @media (max-width: 420px) { .sheet-row { grid-template-columns: 1fr; } }
+
+/* Event details */
+.tappable { cursor: pointer; }
+.ev.tappable:hover, .ev.tappable:focus-visible { filter: brightness(.97); }
+.details-off { margin: 0; color: var(--warn); font-weight: 600; }
+.details-list { margin: 0; display: grid; gap: 10px; }
+.details-list > div { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 10px; align-items: baseline; }
+.details-list dt { font-size: 13px; font-weight: 700; color: var(--muted); }
+.details-list dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.details-list dd.row { gap: 12px; }
+.details-list dd .row { gap: 6px; }
+.details-notes { white-space: pre-wrap; max-height: 9em; overflow-y: auto; font-size: 15px; }
