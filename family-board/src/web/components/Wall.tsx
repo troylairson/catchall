@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Board } from '../../shared/types';
-import { addDays, dayOfMonth, formatTime, monthName, weekdayName } from '../../shared/dates';
+import type { Board, ListItem } from '../../shared/types';
+import { addDays, dayOfMonth, formatTime, monthName, toZoned, weekdayName } from '../../shared/dates';
 import { awayOn, dinnerOn, isDimTime, itemsOn, nowMinutes, personById, tripProgress, type DayItem } from '../lib';
-import { useNow } from '../api';
+import { api, useNow } from '../api';
 import { ThemeIcon, WeatherIcon } from './Icons';
 import { isDarkNow, toggleTheme, useThemeChoice } from '../theme';
 import { AwayMark, Avatar, Sleeps } from './Avatar';
@@ -57,6 +57,8 @@ function ThemeSwitch({ board }: { board: Board }) {
 }
 
 function IdleScreen({ board, now, onWake }: { board: Board; now: Date; onWake: () => void }) {
+  // To-dos checked off on this screen, kept here so they stay visible and animate.
+  const [checked, setChecked] = useState<Record<string, boolean>>({});
   const c = clock(board, now);
   const { minutes } = nowMinutes(board, now);
   const upcoming = itemsOn(board, board.today)
@@ -65,19 +67,33 @@ function IdleScreen({ board, now, onWake }: { board: Board; now: Date; onWake: (
   const away = awayOn(board, board.today);
   const dinner = dinnerOn(board, board.today);
   const cook = dinner?.cookId ? personById(board, dinner.cookId) : undefined;
-  // Open Family to-dos: overdue and due today first, then by due date, then oldest first.
+  // Family to-dos due by today (or with no date): open ones, plus ones checked off today,
+  // which stay in place, checked, until tomorrow. Later ones (like tomorrow's chore) wait.
   const todoLists = new Set(board.lists.filter(l => l.kind === 'todo').map(l => l.id));
+  const tz = board.settings.timezone;
+  const isDone = (i: ListItem) => checked[i.id] ?? i.done;
   const todos = board.items
-    .filter(i => todoLists.has(i.listId) && !i.done)
+    .filter(i => todoLists.has(i.listId) && (!i.dueOn || i.dueOn <= board.today))
+    .filter(i => !isDone(i) || i.id in checked || (i.doneAt && toZoned(i.doneAt, tz).date === board.today))
     .sort((a, b) => (a.dueOn ?? '9999').localeCompare(b.dueOn ?? '9999') || a.createdAt.localeCompare(b.createdAt));
-  const shownTodos = todos.slice(0, 3);
+  const openTodos = todos.filter(i => !isDone(i));
+  // Three rows: open ones first, then checked ones, shown in their usual order.
+  const picked = new Set([...openTodos, ...todos.filter(isDone)].slice(0, 3).map(i => i.id));
+  const shownTodos = todos.filter(i => picked.has(i.id));
+  const hiddenOpen = openTodos.filter(i => !picked.has(i.id)).length;
+  const toggle = (item: ListItem) => {
+    const done = !isDone(item);
+    setChecked(c => ({ ...c, [item.id]: done }));
+    api('PUT', `/api/items/${item.id}`, { done })
+      .catch(() => setChecked(c => ({ ...c, [item.id]: !done })));
+  };
   const tomorrow = addDays(board.today, 1);
   // To-dos already have their own section on this screen.
   const tomorrowItems = itemsOn(board, tomorrow).filter(i => i.status === 'on' && i.kind !== 'todo');
   const tomorrowDinner = dinnerOn(board, tomorrow);
   const noSchoolTomorrow = board.schoolDays.find(d => d.date === tomorrow && d.kind === 'no_school');
   return (
-    <button className="idle" onClick={onWake} aria-label="Open the board">
+    <div className="idle" onClick={onWake}>
       <div className="idle-main">
         <div className="idle-clock">{c.time}<span>{c.ampm}</span></div>
         <div className="idle-date">{weekdayName(board.today)}, {monthName(board.today)} {dayOfMonth(board.today)}</div>
@@ -113,17 +129,22 @@ function IdleScreen({ board, now, onWake }: { board: Board; now: Date; onWake: (
           <h2>To do</h2>
           {shownTodos.map(t => {
             const p = t.personId ? personById(board, t.personId) : undefined;
-            const overdue = t.dueOn && t.dueOn < board.today;
+            const done = isDone(t);
+            const overdue = !done && t.dueOn && t.dueOn < board.today;
             return (
-              <div key={t.id} className="idle-up idle-todo" style={{ '--c': p?.color ?? 'var(--family)' } as React.CSSProperties}>
-                <span className="idle-box" aria-hidden="true" />
-                <span>{t.text}</span>
+              <button key={t.id} type="button" role="checkbox" aria-checked={done}
+                className={`idle-up idle-todo${done ? ' checked' : ''}`} style={{ '--c': p?.color ?? 'var(--family)' } as React.CSSProperties}
+                onClick={e => { e.stopPropagation(); toggle(t); }}>
+                <span className="idle-box" aria-hidden="true">
+                  <svg viewBox="0 0 20 20"><path d="M4.5 10.5l3.5 3.5 7.5-8" /></svg>
+                </span>
+                <span className="idle-todo-text">{t.text}</span>
                 {p && <Avatar person={p} size="sm" />}
-                {t.dueOn && t.dueOn <= board.today && <span className={`idle-due${overdue ? ' overdue' : ''}`}>{overdue ? 'Overdue' : 'Today'}</span>}
-              </div>
+                {!done && t.dueOn && t.dueOn <= board.today && <span className={`idle-due${overdue ? ' overdue' : ''}`}>{overdue ? 'Overdue' : 'Today'}</span>}
+              </button>
             );
           })}
-          {todos.length > shownTodos.length && <div className="idle-more">+ {todos.length - shownTodos.length} more on Lists</div>}
+          {hiddenOpen > 0 && <div className="idle-more">+ {hiddenOpen} more on Lists</div>}
         </>}
         {(tomorrowItems.length > 0 || tomorrowDinner || noSchoolTomorrow) && <>
           <h2>Tomorrow · {weekdayName(tomorrow)}</h2>
@@ -156,8 +177,8 @@ function IdleScreen({ board, now, onWake }: { board: Board; now: Date; onWake: (
           })}
         </>}
       </div>
-      <div className="idle-hint">Tap anywhere to open the board</div>
-    </button>
+      <button type="button" className="idle-hint" onClick={e => { e.stopPropagation(); onWake(); }}>Tap anywhere to open the board</button>
+    </div>
   );
 }
 
