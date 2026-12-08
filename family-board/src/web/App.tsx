@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, useBoard } from './api';
-import { useApplyTheme } from './theme';
+import { useApplyTheme, type ThemeChoice } from './theme';
+import { TV_SIZES, TV_THEMES } from '../shared/types';
 import { Wall } from './components/Wall';
 import { PhoneAgenda } from './components/Phone';
 import { KidsView } from './components/KidsView';
@@ -17,6 +18,18 @@ function useHash(): string {
     return () => window.removeEventListener('hashchange', on);
   }, []);
   return hash.replace(/^#\/?/, '');
+}
+
+/** TV mode's look and text size: from Settings, or from the address for one TV
+ *  (e.g. #/tv?theme=dark&size=115). */
+function tvOptions(query: string, board: { settings: { tvTheme: ThemeChoice; tvSize: number } } | null) {
+  const q = new URLSearchParams(query);
+  const theme = q.get('theme') as ThemeChoice | null;
+  const size = Number(q.get('size'));
+  return {
+    theme: theme && TV_THEMES.includes(theme) ? theme : board?.settings.tvTheme,
+    size: (TV_SIZES as readonly number[]).includes(size) ? size : board?.settings.tvSize ?? 100,
+  };
 }
 
 function useIsWide(): boolean {
@@ -49,10 +62,11 @@ function useGoogleReturn() {
 
 export function App() {
   useGoogleReturn();
-  const route = useHash();
+  const [route, query = ''] = useHash().split('?');
   const wide = useIsWide();
   const { board, error, loadedAt } = useBoard();
-  useApplyTheme(board);
+  const tv = route === 'tv' ? tvOptions(query, board) : null;
+  useApplyTheme(board, tv?.theme);
 
   if (!board) {
     return (
@@ -63,7 +77,7 @@ export function App() {
   }
 
   // TV mode: the wall for a television, alternating Today and the clock.
-  if (route === 'tv') return <Wall board={board} stale={!!error} loadedAt={loadedAt} tv />;
+  if (tv) return <Wall board={board} stale={!!error} loadedAt={loadedAt} tv tvSize={tv.size} />;
 
   // The wall layout: on wide screens at the home route, or anywhere at #/wall.
   if (route === 'wall' || (route === '' && wide)) {

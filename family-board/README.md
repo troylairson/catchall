@@ -145,14 +145,22 @@ means the box needs no public HTTPS address.
 ## TV mode
 
 Open `http://<server>:8710/#/tv` in a TV's browser (on Google TV, Fully Kiosk Browser works well
-and can be opened by Home Assistant at set times). It shows Today, then the clock screen, on repeat:
-45 and 20 seconds by default, set under Settings › Wall display.
+and can be opened by Home Assistant at set times). Set it up under Settings › TV mode:
 
-- The board is laid out at 1280×720 and scaled to fill the screen, so it looks the same on any TV
-  and needs no zoom setting in the browser.
-- The remote's ◀ ▶ step through Today, Week, Kids, Meals, Lists and the clock. The bottom bar shows
-  while you use the remote, and the switching pauses for 2 minutes after the last press.
-- Touch-only controls (+ Add, the sun/moon switch, Settings) are hidden.
+- **Screens:** which screens it rotates through, in order, and how long each shows (Today 45 s,
+  then the clock 20 s, to start).
+- **Light or dark:** the TV has no buttons for this, so it's set here: match the TV, light, dark,
+  or dark during the dimming hours.
+- **Text size:** Smaller, Normal, Larger or Largest. The clock always fills its half of the screen;
+  everything else grows.
+
+A second TV can look different by adding options to its address, e.g. `#/tv?theme=dark&size=115`
+(theme: auto, light, dark, night; size: 85, 100, 115, 130).
+
+The board is laid out at 1280×720 and scaled to fill the screen, so it looks the same on any TV and
+needs no zoom setting in the browser. The remote's ◀ ▶ step through every view and the clock; the
+bottom bar shows while you use the remote, and the rotation pauses for 2 minutes after the last press.
+Touch-only controls (+ Add, the sun/moon switch, Settings) are hidden.
 
 ## Install on ZimaOS
 

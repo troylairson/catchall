@@ -134,15 +134,35 @@ describe('kids’ trips and tomorrow', () => {
 });
 
 describe('TV mode settings', () => {
-  it('defaults to 45 s of Today and 20 s of the clock, and saves new times', async () => {
-    expect((await board()).settings).toMatchObject({ tvTodaySeconds: 45, tvClockSeconds: 20 });
-    expect((await call('PUT', '/api/settings', { tvTodaySeconds: 60, tvClockSeconds: 30 })).status).toBe(200);
-    expect((await board()).settings).toMatchObject({ tvTodaySeconds: 60, tvClockSeconds: 30 });
+  it('defaults to Today for 45 s and the clock for 20 s, in the matching look, at normal size', async () => {
+    expect((await board()).settings).toMatchObject({
+      tvScreens: [{ screen: 'today', seconds: 45 }, { screen: 'clock', seconds: 20 }], tvTheme: 'auto', tvSize: 100,
+    });
   });
 
-  it('rejects times that are too short or not whole seconds', async () => {
-    expect((await call('PUT', '/api/settings', { tvTodaySeconds: 2 })).status).toBe(400);
-    expect((await call('PUT', '/api/settings', { tvClockSeconds: 7.5 })).status).toBe(400);
-    expect((await board()).settings.tvTodaySeconds).toBe(45);
+  it('saves the screens, the look and the text size', async () => {
+    const tvScreens = [{ screen: 'today', seconds: 40 }, { screen: 'week', seconds: 30 }, { screen: 'clock', seconds: 15 }];
+    expect((await call('PUT', '/api/settings', { tvScreens, tvTheme: 'dark', tvSize: 115 })).status).toBe(200);
+    expect((await board()).settings).toMatchObject({ tvScreens, tvTheme: 'dark', tvSize: 115 });
+  });
+
+  it('rejects bad screens, times, looks and sizes', async () => {
+    for (const bad of [
+      { tvScreens: [] },
+      { tvScreens: [{ screen: 'settings', seconds: 30 }] },
+      { tvScreens: [{ screen: 'today', seconds: 2 }] },
+      { tvScreens: [{ screen: 'today', seconds: 7.5 }] },
+      { tvScreens: Array(9).fill({ screen: 'today', seconds: 30 }) },
+      { tvTheme: 'purple' },
+      { tvSize: 120 },
+    ]) expect((await call('PUT', '/api/settings', bad)).status, JSON.stringify(bad)).toBe(400);
+    expect((await board()).settings.tvScreens).toHaveLength(2);
+  });
+
+  it('carries over times saved by the first TV mode', async () => {
+    store.db.prepare("INSERT INTO setting (key, value) VALUES ('tvTodaySeconds', '60'), ('tvClockSeconds', '30')").run();
+    const s = (await board()).settings;
+    expect(s.tvScreens).toEqual([{ screen: 'today', seconds: 60 }, { screen: 'clock', seconds: 30 }]);
+    expect(s).not.toHaveProperty('tvTodaySeconds');
   });
 });
