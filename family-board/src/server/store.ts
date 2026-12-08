@@ -113,6 +113,8 @@ export const DEFAULT_SETTINGS: Settings = {
   dimStart: '21:00',
   dimEnd: '06:30',
   idleMinutes: 3,
+  tvTodaySeconds: 45,
+  tvClockSeconds: 20,
 };
 
 export class Store {

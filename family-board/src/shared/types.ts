@@ -235,6 +235,9 @@ export interface Settings {
   dimStart: string;
   dimEnd: string;
   idleMinutes: number;
+  /** TV mode (#/tv) alternates Today and the clock: seconds on each. */
+  tvTodaySeconds: number;
+  tvClockSeconds: number;
 }
 
 export interface Weather {

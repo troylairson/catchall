@@ -503,3 +503,19 @@ a.act-name:hover { text-decoration: underline; }
 @keyframes box-pop { 0% { transform: scale(1); } 40% { transform: scale(1.3); } 100% { transform: scale(1); } }
 .idle .idle-hint { border: 0; background: transparent; min-height: 0; padding: 6px 12px; color: var(--muted); left: 50%; right: auto; transform: translateX(-50%); }
 .idle { cursor: pointer; }
+
+/* TV mode (#/tv). The wall is laid out at 1280×720 and zoomed to fill the TV, so sizes
+   here are fixed pixels: screen-relative units (vw, vh) don't follow the zoom everywhere. */
+.wall.tv .date-big { font-size: 33px; }
+.wall.tv:not(.remote) > .dock { display: none; }
+.wall.tv .idle { gap: 51px; padding: 43px 64px 58px; }
+.wall.tv .idle .idle-clock { font-size: 224px; }
+.wall.tv .idle .idle-date { font-size: 40px; }
+.wall.tv .idle .idle-wx { font-size: 26px; }
+.wall.tv .idle .idle-side { gap: 10px; }
+.wall.tv .idle .idle-side h2 { font-size: 16px; margin-top: 32px; }
+.wall.tv .idle .idle-side h2:first-child { margin-top: 0; }
+.wall.tv .idle .idle-up, .wall.tv .idle .idle-note, .wall.tv .idle .idle-todo { font-size: 25px; }
+.wall.tv .idle .idle-hint { display: none; }
+/* The clock covers the dock while the remote is in use, so lift the dock above it. */
+.wall.tv.remote > .dock { position: relative; z-index: 12; }

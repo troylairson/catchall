@@ -62,6 +62,9 @@ export function App() {
     );
   }
 
+  // TV mode: the wall for a television, alternating Today and the clock.
+  if (route === 'tv') return <Wall board={board} stale={!!error} loadedAt={loadedAt} tv />;
+
   // The wall layout: on wide screens at the home route, or anywhere at #/wall.
   if (route === 'wall' || (route === '' && wide)) {
     return <Wall board={board} stale={!!error} loadedAt={loadedAt} />;
