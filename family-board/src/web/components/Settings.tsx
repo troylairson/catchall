@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { EVERYONE, KIDS, type Board, type Person, type Settings as SettingsT, type Trip } from '../../shared/types';
+import { EVERYONE, KIDS, TV_SCREEN_NAMES, TV_SIZES, TV_THEMES, type Board, type Person, type Settings as SettingsT, type Trip, type TvScreen, type TvStep, type TvTheme } from '../../shared/types';
 import { SWATCHES, colorWarning, isHexColor } from '../../shared/colors';
 import { addDays, shortDate } from '../../shared/dates';
 import { api } from '../api';
@@ -182,7 +182,7 @@ function DisplayCard({ settings }: { settings: SettingsT }) {
   return (
     <form className="card grid-form" onSubmit={e => {
       e.preventDefault();
-      void run(() => api('PUT', '/api/settings', { ...d, latitude: Number(d.latitude), longitude: Number(d.longitude), idleMinutes: Number(d.idleMinutes), tvTodaySeconds: Number(d.tvTodaySeconds), tvClockSeconds: Number(d.tvClockSeconds) }), 'Saved.');
+      void run(() => api('PUT', '/api/settings', { ...d, latitude: Number(d.latitude), longitude: Number(d.longitude), idleMinutes: Number(d.idleMinutes) }), 'Saved.');
     }}>
       <h2 className="span-all">Wall display</h2>
       <div className="field"><label htmlFor="s-dim1">Dim the screen from</label><input id="s-dim1" type="time" value={d.dimStart} onChange={e => setD({ ...d, dimStart: e.target.value })} /></div>
@@ -191,12 +191,85 @@ function DisplayCard({ settings }: { settings: SettingsT }) {
       <div className="field"><label htmlFor="s-place">Weather for</label><input id="s-place" value={d.placeName} onChange={e => setD({ ...d, placeName: e.target.value })} /></div>
       <div className="field"><label htmlFor="s-lat">Latitude</label><input id="s-lat" inputMode="decimal" value={d.latitude} onChange={e => setD({ ...d, latitude: e.target.value as unknown as number })} /></div>
       <div className="field"><label htmlFor="s-lon">Longitude</label><input id="s-lon" inputMode="decimal" value={d.longitude} onChange={e => setD({ ...d, longitude: e.target.value as unknown as number })} /></div>
-      <h3 className="span-all">TV mode</h3>
-      <p className="hint span-all">Open <b>{window.location.origin}/#/tv</b> in a TV’s browser. It shows Today, then the clock, on repeat. The ◀ ▶ buttons on the remote step through the other views and pause the switching for 2 minutes.</p>
-      <div className="field"><label htmlFor="s-tv1">Show Today for (seconds)</label><input id="s-tv1" type="number" min={5} max={3600} value={d.tvTodaySeconds} onChange={e => setD({ ...d, tvTodaySeconds: Number(e.target.value) })} /></div>
-      <div className="field"><label htmlFor="s-tv2">then the clock for (seconds)</label><input id="s-tv2" type="number" min={5} max={3600} value={d.tvClockSeconds} onChange={e => setD({ ...d, tvClockSeconds: Number(e.target.value) })} /></div>
       <div className="row span-all"><button className="primary">Save display settings</button>{view}</div>
     </form>
+  );
+}
+
+const TV_SCREEN_LABELS: Record<TvScreen, string> = {
+  today: 'Today', week: 'Week', kids: 'Kids', meals: 'Meals', lists: 'Lists', clock: 'Clock',
+};
+const TV_THEME_LABELS: Record<TvTheme, string> = {
+  auto: 'Match the TV', light: 'Light', dark: 'Dark', night: 'Dark at night',
+};
+const TV_SIZE_LABELS: Record<number, string> = { 85: 'Smaller', 100: 'Normal', 115: 'Larger', 130: 'Largest' };
+
+function TvCard({ settings }: { settings: SettingsT }) {
+  const [steps, setSteps] = useState<TvStep[]>(settings.tvScreens);
+  const savedKey = JSON.stringify(settings.tvScreens);
+  useEffect(() => setSteps(settings.tvScreens), [savedKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const { run, view } = useStatus();
+  const save = (patch: Partial<SettingsT>) => void run(() => api('PUT', '/api/settings', patch), 'Saved.');
+  const change = (i: number, patch: Partial<TvStep>) => setSteps(s => s.map((x, j) => j === i ? { ...x, ...patch } : x));
+  const move = (i: number, by: number) => setSteps(s => {
+    const next = [...s];
+    [next[i], next[i + by]] = [next[i + by], next[i]];
+    return next;
+  });
+  const changed = JSON.stringify(steps) !== savedKey;
+  const total = steps.reduce((n, x) => n + (Number(x.seconds) || 0), 0);
+  return (
+    <section className="card tv-card">
+      <h2>TV mode</h2>
+      <p className="hint">
+        Open <b>{window.location.origin}/#/tv</b> in a TV’s browser. The ◀ ▶ buttons on the remote step through
+        every view and pause the rotation for 2 minutes.
+      </p>
+
+      <h3>Screens, in order, with seconds on each</h3>
+      <ol className="tv-steps">
+        {steps.map((s, i) => (
+          <li key={i} className="tv-step">
+            <select aria-label={`Screen ${i + 1}`} value={s.screen} onChange={e => change(i, { screen: e.target.value as TvScreen })}>
+              {TV_SCREEN_NAMES.map(n => <option key={n} value={n}>{TV_SCREEN_LABELS[n]}</option>)}
+            </select>
+            <input aria-label={`Seconds on screen ${i + 1}`} type="number" min={5} max={3600} value={s.seconds}
+              onChange={e => change(i, { seconds: Number(e.target.value) })} />
+            <button type="button" aria-label="Move up" disabled={i === 0} onClick={() => move(i, -1)}>↑</button>
+            <button type="button" aria-label="Move down" disabled={i === steps.length - 1} onClick={() => move(i, 1)}>↓</button>
+            <button type="button" aria-label="Remove" disabled={steps.length === 1} onClick={() => setSteps(x => x.filter((_, j) => j !== i))}>✕</button>
+          </li>
+        ))}
+      </ol>
+      <div className="row wrap">
+        {steps.length < 8 && <button type="button" onClick={() => setSteps(s => [...s, { screen: 'week', seconds: 30 }])}>+ Add a screen</button>}
+        <span className="muted">One full turn takes {[total >= 60 && `${Math.floor(total / 60)} min`, total % 60 && `${total % 60} s`].filter(Boolean).join(' ')}.</span>
+      </div>
+      <div className="row">
+        <button className="primary" disabled={!changed}
+          onClick={() => save({ tvScreens: steps.map(s => ({ screen: s.screen, seconds: Number(s.seconds) })) })}>Save screens</button>
+        {changed && <button type="button" onClick={() => setSteps(settings.tvScreens)}>Undo changes</button>}
+      </div>
+
+      <h3>Light or dark</h3>
+      <div className="segmented" role="radiogroup" aria-label="TV light or dark">
+        {TV_THEMES.map(t => (
+          <button key={t} role="radio" aria-checked={settings.tvTheme === t} aria-pressed={settings.tvTheme === t}
+            onClick={() => save({ tvTheme: t })}>{TV_THEME_LABELS[t]}</button>
+        ))}
+      </div>
+      {settings.tvTheme === 'night' && <p className="hint">Dark from {formatTime(settings.dimStart)} to {formatTime(settings.dimEnd)}, the dimming hours below.</p>}
+
+      <h3>Text size</h3>
+      <div className="segmented" role="radiogroup" aria-label="TV text size">
+        {TV_SIZES.map(n => (
+          <button key={n} role="radio" aria-checked={settings.tvSize === n} aria-pressed={settings.tvSize === n}
+            onClick={() => save({ tvSize: n })}>{TV_SIZE_LABELS[n]}</button>
+        ))}
+      </div>
+      <p className="hint">For a second TV that should look different, add options to its address, e.g. <b>#/tv?theme=dark&amp;size=115</b>.</p>
+      {view}
+    </section>
   );
 }
 
@@ -258,6 +331,7 @@ export function SettingsPage({ board }: { board: Board }) {
       <ManualEventsCard board={board} />
       <TripsCard board={board} />
       <AppearanceCard board={board} />
+      <TvCard settings={board.settings} />
       <DisplayCard settings={board.settings} />
       <SampleDataCard board={board} />
     </div>

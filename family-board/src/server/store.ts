@@ -113,8 +113,9 @@ export const DEFAULT_SETTINGS: Settings = {
   dimStart: '21:00',
   dimEnd: '06:30',
   idleMinutes: 3,
-  tvTodaySeconds: 45,
-  tvClockSeconds: 20,
+  tvScreens: [{ screen: 'today', seconds: 45 }, { screen: 'clock', seconds: 20 }],
+  tvTheme: 'auto',
+  tvSize: 100,
 };
 
 export class Store {
@@ -348,7 +349,15 @@ export class Store {
   settings(): Settings {
     const rows = this.all<{ key: string; value: string }>('SELECT * FROM setting');
     const stored = Object.fromEntries(rows.map(r => [r.key, JSON.parse(r.value)]));
-    return { ...DEFAULT_SETTINGS, ...stored };
+    // The first TV mode kept two times instead of a list of screens.
+    if (!stored.tvScreens && (stored.tvTodaySeconds || stored.tvClockSeconds)) {
+      stored.tvScreens = [
+        { screen: 'today', seconds: stored.tvTodaySeconds ?? 45 },
+        { screen: 'clock', seconds: stored.tvClockSeconds ?? 20 },
+      ];
+    }
+    const known = Object.entries(stored).filter(([k]) => k in DEFAULT_SETTINGS);
+    return { ...DEFAULT_SETTINGS, ...Object.fromEntries(known) };
   }
   saveSettings(patch: Partial<Settings>): Settings {
     for (const [key, value] of Object.entries(patch)) {

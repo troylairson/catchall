@@ -45,9 +45,11 @@ export function toggleTheme(board: Board | null): void {
   setThemeChoice(isDarkNow(getThemeChoice(), board) ? 'light' : 'dark');
 }
 
-/** Applies the choice to the page. "Dark at night" follows the wall's dim hours. */
-export function useApplyTheme(board: Board | null): void {
-  const choice = useThemeChoice();
+/** Applies the choice to the page. "Dark at night" follows the wall's dim hours.
+ *  `override` replaces this device's own choice (TV mode sets its look in Settings). */
+export function useApplyTheme(board: Board | null, override?: ThemeChoice): void {
+  const own = useThemeChoice();
+  const choice = override ?? own;
   const [tick, setTick] = useState(0);
   useEffect(() => {
     if (choice !== 'night') return;

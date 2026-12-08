@@ -8,7 +8,7 @@ import { addDays, fromZoned, toZoned } from '../shared/dates';
 import { expandRule, nextRuleDate } from '../shared/recurrence';
 import type { CalendarSync } from './sync';
 import { isHexColor } from '../shared/colors';
-import { EVERYONE, KIDS, MANUAL_CALENDAR, type EventSeries, type Activity, type ActivityException, type Settings, type Trip } from '../shared/types';
+import { EVERYONE, KIDS, MANUAL_CALENDAR, TV_SCREEN_NAMES, TV_SIZES, TV_THEMES, type EventSeries, type Activity, type ActivityException, type Settings, type Trip } from '../shared/types';
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -546,10 +546,16 @@ export function createApp({ store, bus = new ChangeBus(), now = () => new Date()
     req(s.dimStart === undefined || TIME.test(s.dimStart), 'Times must look like 21:00.');
     req(s.dimEnd === undefined || TIME.test(s.dimEnd), 'Times must look like 06:30.');
     req(s.idleMinutes === undefined || (Number.isInteger(s.idleMinutes) && s.idleMinutes >= 1), 'Idle minutes must be a whole number of at least 1.');
-    for (const k of ['tvTodaySeconds', 'tvClockSeconds'] as const) {
-      const v = s[k];
-      req(v === undefined || (Number.isInteger(v) && v >= 5 && v <= 3600), 'TV seconds must be a whole number from 5 to 3600.');
+    if (s.tvScreens !== undefined) {
+      req(Array.isArray(s.tvScreens) && s.tvScreens.length >= 1 && s.tvScreens.length <= 8, 'TV mode needs 1 to 8 screens.');
+      for (const step of s.tvScreens) {
+        req(!!step && (TV_SCREEN_NAMES as readonly string[]).includes(step.screen), 'Unknown TV screen.');
+        req(Number.isInteger(step.seconds) && step.seconds >= 5 && step.seconds <= 3600, 'TV seconds must be a whole number from 5 to 3600.');
+      }
+      s.tvScreens = s.tvScreens.map(({ screen, seconds }) => ({ screen, seconds }));
     }
+    req(s.tvTheme === undefined || TV_THEMES.includes(s.tvTheme), 'Unknown TV look.');
+    req(s.tvSize === undefined || (TV_SIZES as readonly number[]).includes(s.tvSize), 'Unknown TV text size.');
     return changed(c, store.saveSettings(s));
   });
 

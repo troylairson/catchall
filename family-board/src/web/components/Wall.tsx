@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Board, ListItem } from '../../shared/types';
+import { TV_SCREEN_NAMES, type Board, type ListItem, type TvScreen } from '../../shared/types';
 import { addDays, dayOfMonth, formatTime, monthName, toZoned, weekdayName } from '../../shared/dates';
 import { awayOn, dinnerOn, isDimTime, itemsOn, nowMinutes, personById, tripProgress, type DayItem } from '../lib';
 import { api, useNow } from '../api';
@@ -16,15 +16,14 @@ import { ListsView } from './Lists';
 
 type View = 'today' | 'week' | 'kids' | 'meals' | 'lists';
 const VIEW_LABELS: Record<View, string> = { today: 'Today', week: 'Week', kids: 'Kids', meals: 'Meals', lists: 'Lists' };
-/** What the remote's ◀ ▶ step through in TV mode. */
-const TV_SCREENS: Array<View | 'clock'> = ['today', 'week', 'kids', 'meals', 'lists', 'clock'];
 /** TV mode lays the board out on a 1280×720 canvas and scales it to fill the screen,
- *  since TVs report anything from 960×540 to 3840×2160 to web pages. */
+ *  since TVs report anything from 960×540 to 3840×2160 to web pages. A larger text
+ *  size makes the canvas smaller, so everything is drawn bigger. */
 const TV_W = 1280, TV_H = 720;
 const TV_HOLD_MS = 2 * 60_000;
 const TV_DOCK_MS = 8_000;
 
-function useTvScale(on: boolean): React.CSSProperties | undefined {
+function useTvScale(on: boolean, sizePct: number): React.CSSProperties | undefined {
   const [size, setSize] = useState(() => ({ w: window.innerWidth, h: window.innerHeight }));
   useEffect(() => {
     if (!on) return;
@@ -33,8 +32,10 @@ function useTvScale(on: boolean): React.CSSProperties | undefined {
     return () => window.removeEventListener('resize', onResize);
   }, [on]);
   if (!on) return undefined;
-  const z = Math.min(size.h / TV_H, size.w / TV_W);
-  return { zoom: z, width: size.w / z, height: size.h / z } as React.CSSProperties;
+  const z = Math.min(size.h / TV_H, size.w / TV_W) * sizePct / 100;
+  const w = size.w / z, h = size.h / z;
+  // --tvw and --tvh are 1% of the canvas, standing in for vw and vh, which don't follow the zoom.
+  return { zoom: z, width: w, height: h, '--tvw': `${w / 100}px`, '--tvh': `${h / 100}px` } as React.CSSProperties;
 }
 
 function clock(board: Board, now: Date) {
@@ -218,7 +219,9 @@ function useWakeLock() {
   }, []);
 }
 
-export function Wall({ board, stale, loadedAt, tv = false }: { board: Board; stale: boolean; loadedAt: Date | null; tv?: boolean }) {
+export function Wall({ board, stale, loadedAt, tv = false, tvSize = 100 }: {
+  board: Board; stale: boolean; loadedAt: Date | null; tv?: boolean; tvSize?: number;
+}) {
   const now = useNow(15_000);
   const [view, setView] = useState<View>('today');
   const [adding, setAdding] = useState<QuickAddTarget | null>(null);
@@ -228,34 +231,51 @@ export function Wall({ board, stale, loadedAt, tv = false }: { board: Board; sta
   // TV mode: when the remote was last used (0 = not recently), and whether the dock shows.
   const [heldAt, setHeldAt] = useState(0);
   const [remote, setRemote] = useState(false);
-  const tvStyle = useTvScale(tv);
+  const tvStyle = useTvScale(tv, tvSize);
+  // TV mode: which step of the rotation is showing.
+  const [step, setStep] = useState(0);
   useWakeLock();
 
-  // TV mode: Today, then the clock, on repeat. Using the remote pauses this for a while,
-  // after which it starts again from Today.
-  const { tvTodaySeconds, tvClockSeconds } = board.settings;
+  // TV mode: the screens from Settings, in turn. Using the remote pauses this for a while,
+  // after which it starts again from the first screen.
+  const steps = board.settings.tvScreens;
+  const stepsKey = JSON.stringify(steps);
+  const show = (s: TvScreen) => {
+    if (s === 'clock') setIdle(true);
+    else { setIdle(false); setView(s); }
+  };
   useEffect(() => {
     if (!tv) return;
-    const wait = heldAt ? heldAt + TV_HOLD_MS - Date.now() : (idle ? tvClockSeconds : tvTodaySeconds) * 1000;
+    setStep(0);
+    setHeldAt(0);
+    show(steps[0].screen);
+    // Start over when the screens are changed in Settings.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tv, stepsKey]);
+  useEffect(() => {
+    if (!tv) return;
+    const current = steps[step % steps.length];
+    const wait = heldAt ? heldAt + TV_HOLD_MS - Date.now() : current.seconds * 1000;
     const id = window.setTimeout(() => {
-      if (heldAt) { setHeldAt(0); setIdle(false); setView('today'); }
-      else if (idle) { setIdle(false); setView('today'); }
-      else setIdle(true);
+      const next = heldAt ? 0 : (step + 1) % steps.length;
+      setHeldAt(0);
+      setStep(next);
+      show(steps[next].screen);
     }, Math.max(1000, wait));
     return () => window.clearTimeout(id);
-  }, [tv, idle, heldAt, tvTodaySeconds, tvClockSeconds]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tv, step, heldAt, stepsKey]);
 
-  // TV mode: ◀ ▶ on the remote step through the views and the clock.
-  const screen = idle ? 'clock' : view;
+  // TV mode: ◀ ▶ on the remote step through all the views and the clock.
+  const screen: TvScreen = idle ? 'clock' : view;
   useEffect(() => {
     if (!tv) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
       e.preventDefault();
-      const i = TV_SCREENS.indexOf(screen);
-      const next = TV_SCREENS[(i + (e.key === 'ArrowRight' ? 1 : TV_SCREENS.length - 1)) % TV_SCREENS.length];
-      if (next === 'clock') setIdle(true);
-      else { setIdle(false); setView(next); }
+      const all = TV_SCREEN_NAMES;
+      const i = all.indexOf(screen);
+      show(all[(i + (e.key === 'ArrowRight' ? 1 : all.length - 1)) % all.length]);
       setHeldAt(Date.now());
       setRemote(true);
     };

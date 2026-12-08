@@ -235,10 +235,20 @@ export interface Settings {
   dimStart: string;
   dimEnd: string;
   idleMinutes: number;
-  /** TV mode (#/tv) alternates Today and the clock: seconds on each. */
-  tvTodaySeconds: number;
-  tvClockSeconds: number;
+  /** TV mode (#/tv): the screens it rotates through, in order. */
+  tvScreens: TvStep[];
+  /** TV mode's light or dark look (the TV has no buttons for it). */
+  tvTheme: TvTheme;
+  /** TV mode's text size, as a percentage: 85, 100, 115 or 130. */
+  tvSize: number;
 }
+
+export const TV_SCREEN_NAMES = ['today', 'week', 'kids', 'meals', 'lists', 'clock'] as const;
+export type TvScreen = typeof TV_SCREEN_NAMES[number];
+export interface TvStep { screen: TvScreen; seconds: number }
+export type TvTheme = 'auto' | 'light' | 'dark' | 'night';
+export const TV_THEMES: TvTheme[] = ['auto', 'light', 'dark', 'night'];
+export const TV_SIZES = [85, 100, 115, 130] as const;
 
 export interface Weather {
   temperature: number;

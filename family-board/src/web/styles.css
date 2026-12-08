@@ -508,8 +508,10 @@ a.act-name:hover { text-decoration: underline; }
    here are fixed pixels: screen-relative units (vw, vh) don't follow the zoom everywhere. */
 .wall.tv .date-big { font-size: 33px; }
 .wall.tv:not(.remote) > .dock { display: none; }
-.wall.tv .idle { gap: 51px; padding: 43px 64px 58px; }
-.wall.tv .idle .idle-clock { font-size: 224px; }
+/* The clock and the spacing follow the canvas (--tvw, --tvh are 1% of it), so the clock fills
+   its half at any text size; the other text is fixed, so a larger text size makes it bigger. */
+.wall.tv .idle { gap: calc(4 * var(--tvw)); padding: calc(6 * var(--tvh)) calc(5 * var(--tvw)) calc(8 * var(--tvh)); }
+.wall.tv .idle .idle-clock { font-size: min(calc(17.5 * var(--tvw)), calc(34 * var(--tvh))); }
 .wall.tv .idle .idle-date { font-size: 40px; }
 .wall.tv .idle .idle-wx { font-size: 26px; }
 .wall.tv .idle .idle-side { gap: 10px; }
@@ -519,3 +521,12 @@ a.act-name:hover { text-decoration: underline; }
 .wall.tv .idle .idle-hint { display: none; }
 /* The clock covers the dock while the remote is in use, so lift the dock above it. */
 .wall.tv.remote > .dock { position: relative; z-index: 12; }
+
+/* Settings: the TV rotation editor */
+.tv-card h3 { margin-top: 18px; margin-bottom: 8px; }
+.tv-steps { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 8px; }
+.tv-step { display: flex; align-items: center; gap: 6px; }
+.tv-step select { flex: 1 1 0; width: auto; min-width: 0; }
+.tv-step input:not([type=checkbox]) { flex: none; width: 4.2em; }
+.tv-step button { flex: none; min-width: 42px; padding: 0 8px; }
+.tv-card .row + .row { margin-top: 12px; }
