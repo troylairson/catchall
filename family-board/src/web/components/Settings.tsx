@@ -182,7 +182,7 @@ function DisplayCard({ settings }: { settings: SettingsT }) {
   return (
     <form className="card grid-form" onSubmit={e => {
       e.preventDefault();
-      void run(() => api('PUT', '/api/settings', { ...d, latitude: Number(d.latitude), longitude: Number(d.longitude), idleMinutes: Number(d.idleMinutes) }), 'Saved.');
+      void run(() => api('PUT', '/api/settings', { ...d, latitude: Number(d.latitude), longitude: Number(d.longitude), idleMinutes: Number(d.idleMinutes), tvTodaySeconds: Number(d.tvTodaySeconds), tvClockSeconds: Number(d.tvClockSeconds) }), 'Saved.');
     }}>
       <h2 className="span-all">Wall display</h2>
       <div className="field"><label htmlFor="s-dim1">Dim the screen from</label><input id="s-dim1" type="time" value={d.dimStart} onChange={e => setD({ ...d, dimStart: e.target.value })} /></div>
@@ -191,6 +191,10 @@ function DisplayCard({ settings }: { settings: SettingsT }) {
       <div className="field"><label htmlFor="s-place">Weather for</label><input id="s-place" value={d.placeName} onChange={e => setD({ ...d, placeName: e.target.value })} /></div>
       <div className="field"><label htmlFor="s-lat">Latitude</label><input id="s-lat" inputMode="decimal" value={d.latitude} onChange={e => setD({ ...d, latitude: e.target.value as unknown as number })} /></div>
       <div className="field"><label htmlFor="s-lon">Longitude</label><input id="s-lon" inputMode="decimal" value={d.longitude} onChange={e => setD({ ...d, longitude: e.target.value as unknown as number })} /></div>
+      <h3 className="span-all">TV mode</h3>
+      <p className="hint span-all">Open <b>{window.location.origin}/#/tv</b> in a TV’s browser. It shows Today, then the clock, on repeat. The ◀ ▶ buttons on the remote step through the other views and pause the switching for 2 minutes.</p>
+      <div className="field"><label htmlFor="s-tv1">Show Today for (seconds)</label><input id="s-tv1" type="number" min={5} max={3600} value={d.tvTodaySeconds} onChange={e => setD({ ...d, tvTodaySeconds: Number(e.target.value) })} /></div>
+      <div className="field"><label htmlFor="s-tv2">then the clock for (seconds)</label><input id="s-tv2" type="number" min={5} max={3600} value={d.tvClockSeconds} onChange={e => setD({ ...d, tvClockSeconds: Number(e.target.value) })} /></div>
       <div className="row span-all"><button className="primary">Save display settings</button>{view}</div>
     </form>
   );

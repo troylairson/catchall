@@ -546,6 +546,10 @@ export function createApp({ store, bus = new ChangeBus(), now = () => new Date()
     req(s.dimStart === undefined || TIME.test(s.dimStart), 'Times must look like 21:00.');
     req(s.dimEnd === undefined || TIME.test(s.dimEnd), 'Times must look like 06:30.');
     req(s.idleMinutes === undefined || (Number.isInteger(s.idleMinutes) && s.idleMinutes >= 1), 'Idle minutes must be a whole number of at least 1.');
+    for (const k of ['tvTodaySeconds', 'tvClockSeconds'] as const) {
+      const v = s[k];
+      req(v === undefined || (Number.isInteger(v) && v >= 5 && v <= 3600), 'TV seconds must be a whole number from 5 to 3600.');
+    }
     return changed(c, store.saveSettings(s));
   });
 

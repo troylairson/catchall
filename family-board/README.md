@@ -142,6 +142,18 @@ means the box needs no public HTTPS address.
 - The refresh token and client secret are encrypted with the same `secret.key` as the
   iCloud passwords.
 
+## TV mode
+
+Open `http://<server>:8710/#/tv` in a TV's browser (on Google TV, Fully Kiosk Browser works well
+and can be opened by Home Assistant at set times). It shows Today, then the clock screen, on repeat:
+45 and 20 seconds by default, set under Settings › Wall display.
+
+- The board is laid out at 1280×720 and scaled to fill the screen, so it looks the same on any TV
+  and needs no zoom setting in the browser.
+- The remote's ◀ ▶ step through Today, Week, Kids, Meals, Lists and the clock. The bottom bar shows
+  while you use the remote, and the switching pauses for 2 minutes after the last press.
+- Touch-only controls (+ Add, the sun/moon switch, Settings) are hidden.
+
 ## Install on ZimaOS
 
 1. Merge to `main`. The **Family Board image** workflow tests the app and publishes

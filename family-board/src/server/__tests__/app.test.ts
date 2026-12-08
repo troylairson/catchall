@@ -132,3 +132,17 @@ describe('kids’ trips and tomorrow', () => {
     expect([b.today, b.from, b.to]).toEqual(['2026-11-15', '2026-11-09', '2026-11-16']);
   });
 });
+
+describe('TV mode settings', () => {
+  it('defaults to 45 s of Today and 20 s of the clock, and saves new times', async () => {
+    expect((await board()).settings).toMatchObject({ tvTodaySeconds: 45, tvClockSeconds: 20 });
+    expect((await call('PUT', '/api/settings', { tvTodaySeconds: 60, tvClockSeconds: 30 })).status).toBe(200);
+    expect((await board()).settings).toMatchObject({ tvTodaySeconds: 60, tvClockSeconds: 30 });
+  });
+
+  it('rejects times that are too short or not whole seconds', async () => {
+    expect((await call('PUT', '/api/settings', { tvTodaySeconds: 2 })).status).toBe(400);
+    expect((await call('PUT', '/api/settings', { tvClockSeconds: 7.5 })).status).toBe(400);
+    expect((await board()).settings.tvTodaySeconds).toBe(45);
+  });
+});

@@ -16,6 +16,26 @@ import { ListsView } from './Lists';
 
 type View = 'today' | 'week' | 'kids' | 'meals' | 'lists';
 const VIEW_LABELS: Record<View, string> = { today: 'Today', week: 'Week', kids: 'Kids', meals: 'Meals', lists: 'Lists' };
+/** What the remote's ◀ ▶ step through in TV mode. */
+const TV_SCREENS: Array<View | 'clock'> = ['today', 'week', 'kids', 'meals', 'lists', 'clock'];
+/** TV mode lays the board out on a 1280×720 canvas and scales it to fill the screen,
+ *  since TVs report anything from 960×540 to 3840×2160 to web pages. */
+const TV_W = 1280, TV_H = 720;
+const TV_HOLD_MS = 2 * 60_000;
+const TV_DOCK_MS = 8_000;
+
+function useTvScale(on: boolean): React.CSSProperties | undefined {
+  const [size, setSize] = useState(() => ({ w: window.innerWidth, h: window.innerHeight }));
+  useEffect(() => {
+    if (!on) return;
+    const onResize = () => setSize({ w: window.innerWidth, h: window.innerHeight });
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [on]);
+  if (!on) return undefined;
+  const z = Math.min(size.h / TV_H, size.w / TV_W);
+  return { zoom: z, width: size.w / z, height: size.h / z } as React.CSSProperties;
+}
 
 function clock(board: Board, now: Date) {
   const { minutes } = nowMinutes(board, now);
@@ -198,17 +218,59 @@ function useWakeLock() {
   }, []);
 }
 
-export function Wall({ board, stale, loadedAt }: { board: Board; stale: boolean; loadedAt: Date | null }) {
+export function Wall({ board, stale, loadedAt, tv = false }: { board: Board; stale: boolean; loadedAt: Date | null; tv?: boolean }) {
   const now = useNow(15_000);
   const [view, setView] = useState<View>('today');
   const [adding, setAdding] = useState<QuickAddTarget | null>(null);
   const [detail, setDetail] = useState<{ item: DayItem; board: Board } | null>(null);
   const [idle, setIdle] = useState(false);
   const lastTouch = useRef(Date.now());
+  // TV mode: when the remote was last used (0 = not recently), and whether the dock shows.
+  const [heldAt, setHeldAt] = useState(0);
+  const [remote, setRemote] = useState(false);
+  const tvStyle = useTvScale(tv);
   useWakeLock();
 
-  // Go idle after a few minutes without a touch.
+  // TV mode: Today, then the clock, on repeat. Using the remote pauses this for a while,
+  // after which it starts again from Today.
+  const { tvTodaySeconds, tvClockSeconds } = board.settings;
   useEffect(() => {
+    if (!tv) return;
+    const wait = heldAt ? heldAt + TV_HOLD_MS - Date.now() : (idle ? tvClockSeconds : tvTodaySeconds) * 1000;
+    const id = window.setTimeout(() => {
+      if (heldAt) { setHeldAt(0); setIdle(false); setView('today'); }
+      else if (idle) { setIdle(false); setView('today'); }
+      else setIdle(true);
+    }, Math.max(1000, wait));
+    return () => window.clearTimeout(id);
+  }, [tv, idle, heldAt, tvTodaySeconds, tvClockSeconds]);
+
+  // TV mode: ◀ ▶ on the remote step through the views and the clock.
+  const screen = idle ? 'clock' : view;
+  useEffect(() => {
+    if (!tv) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      const i = TV_SCREENS.indexOf(screen);
+      const next = TV_SCREENS[(i + (e.key === 'ArrowRight' ? 1 : TV_SCREENS.length - 1)) % TV_SCREENS.length];
+      if (next === 'clock') setIdle(true);
+      else { setIdle(false); setView(next); }
+      setHeldAt(Date.now());
+      setRemote(true);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [tv, screen]);
+  useEffect(() => {
+    if (!remote) return;
+    const id = window.setTimeout(() => setRemote(false), TV_DOCK_MS);
+    return () => window.clearTimeout(id);
+  }, [remote, heldAt]);
+
+  // Go idle after a few minutes without a touch (TV mode switches on its own instead).
+  useEffect(() => {
+    if (tv) return;
     const touch = () => { lastTouch.current = Date.now(); };
     window.addEventListener('pointerdown', touch);
     window.addEventListener('keydown', touch);
@@ -216,7 +278,7 @@ export function Wall({ board, stale, loadedAt }: { board: Board; stale: boolean;
       if (Date.now() - lastTouch.current > board.settings.idleMinutes * 60_000) { setIdle(true); setView('today'); }
     }, 10_000);
     return () => { window.removeEventListener('pointerdown', touch); window.removeEventListener('keydown', touch); window.clearInterval(id); };
-  }, [board.settings.idleMinutes]);
+  }, [tv, board.settings.idleMinutes]);
 
   // Reload once a night to clear any memory build-up on an always-on screen.
   useEffect(() => {
@@ -231,7 +293,7 @@ export function Wall({ board, stale, loadedAt }: { board: Board; stale: boolean;
   const c = clock(board, now);
 
   return (
-    <div className={`wall${dim ? ' dim' : ''}`}>
+    <div className={`wall${dim ? ' dim' : ''}${tv ? ' tv' : ''}${remote ? ' remote' : ''}`} style={tvStyle}>
       <header className="topbar">
         <div>
           <div className="date-big">{weekdayName(board.today)}, {monthName(board.today, true)} {dayOfMonth(board.today)}</div>
@@ -260,8 +322,8 @@ export function Wall({ board, stale, loadedAt }: { board: Board; stale: boolean;
 
       <DetailsContext.Provider value={(item, from) => setDetail({ item, board: from })}>
       <main className="wall-view">
-        {view === 'today' && <TodayView board={board} now={now} onAdd={(personId, date) => setAdding({ personId, date })} />}
-        {view === 'week' && <WeekView board={board} onAdd={(personId, date) => setAdding({ personId, date })} />}
+        {view === 'today' && <TodayView board={board} now={now} onAdd={tv ? undefined : (personId, date) => setAdding({ personId, date })} />}
+        {view === 'week' && <WeekView board={board} onAdd={tv ? undefined : (personId, date) => setAdding({ personId, date })} />}
         {view === 'kids' && <KidsView board={board} />}
         {view === 'meals' && <MealsView board={board} />}
         {view === 'lists' && <ListsView board={board} />}
@@ -271,18 +333,22 @@ export function Wall({ board, stale, loadedAt }: { board: Board; stale: boolean;
 
       <nav className="dock" aria-label="Board views">
         {(Object.keys(VIEW_LABELS) as View[]).map(v => (
-          <button key={v} aria-pressed={view === v} onClick={() => setView(v)}>
+          <button key={v} aria-pressed={screen === v} onClick={() => { setIdle(false); setView(v); if (tv) setHeldAt(Date.now()); }}>
             {VIEW_LABELS[v]}
           </button>
         ))}
         <span className="dock-sep" />
-        <button onClick={() => setIdle(true)}>Clock</button>
-        <a className="dock-link" href="#/settings">Settings</a>
+        <button aria-pressed={tv && idle} onClick={() => { setIdle(true); if (tv) setHeldAt(Date.now()); }}>Clock</button>
+        {!tv && <a className="dock-link" href="#/settings">Settings</a>}
       </nav>
 
       {adding && <QuickAdd board={board} target={adding} onClose={() => setAdding(null)} />}
-      {idle && <IdleScreen board={board} now={now} onWake={() => { lastTouch.current = Date.now(); setIdle(false); }} />}
-      {idle && <ThemeSwitch board={board} />}
+      {idle && <IdleScreen board={board} now={now} onWake={() => {
+        lastTouch.current = Date.now();
+        setIdle(false);
+        if (tv) setHeldAt(Date.now());
+      }} />}
+      {idle && !tv && <ThemeSwitch board={board} />}
     </div>
   );
 }
