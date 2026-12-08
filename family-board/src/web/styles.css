@@ -89,7 +89,8 @@ button { cursor: pointer; }
 .ev-icon { margin-right: 6px; }
 .ev-detail, .ev-reason { font-size: 14px; color: var(--muted); }
 .ev.past { opacity: .45; }
-.ev.next { box-shadow: 0 0 0 2px var(--c); }
+/* Drawn inside the card: the column scrolls, which clips anything outside its edges. */
+.ev.next { box-shadow: inset 0 0 0 2px var(--c); }
 .ev.off { background: transparent; border: 1.5px dashed var(--line); }
 .ev.off .ev-title { text-decoration: line-through; color: var(--muted); }
 .ev.off .ev-time { color: var(--muted); }
