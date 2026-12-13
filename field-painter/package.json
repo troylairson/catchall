@@ -1,0 +1,10 @@
+{
+  "name": "field-painter",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Field Painter: a relaxing football-field line painting game. Static files, no build step.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Field Painter</title>
+  <meta name="claude:search" content="A relaxing browser game where you push a line-marking cart around a top-down football field and paint the sidelines, goal lines and yard lines. There is no clock; lines are scored for coverage and straightness, and when you finish the sun sets, the stadium lights come on and the crowd arrives. A calm groundskeeping simulator.">
+  <meta name="description" content="A relaxing football field line-painting game. Push the cart, follow the string, and get the field ready for kickoff.">
+  <meta name="theme-color" content="#14301d">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="game" aria-label="Football field seen from above"></canvas>
+
+  <div id="hud" hidden>
+    <header class="bar">
+      <button id="menuBtn" class="icon-btn" aria-label="Back to jobs">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <div class="job">
+        <div id="jobName" class="job-name"></div>
+        <div class="meter"><i id="meterFill"></i></div>
+        <div id="jobStatus" class="job-status"></div>
+      </div>
+      <button id="muteBtn" class="icon-btn" aria-label="Sound" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="waves" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+      </button>
+    </header>
+    <canvas id="mini" aria-hidden="true"></canvas>
+    <div id="controls" class="controls">
+      <button id="steadyBtn" class="chip" aria-pressed="true">Steady hands</button>
+      <button id="doneBtn" class="chip done" hidden>Call it done</button>
+      <button id="sprayBtn" class="spray" aria-pressed="false"><span class="can" aria-hidden="true"></span><span id="sprayLabel">Spray off</span></button>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <section id="menu" class="sheet">
+    <div class="card">
+      <h1>Field Painter</h1>
+      <p class="lede">Line the field before kickoff. There's no clock, so take your time.</p>
+      <div id="jobs" class="jobs"></div>
+      <div class="how">
+        <h2>How to paint</h2>
+        <ul>
+          <li><b>Touch or mouse:</b> press and hold where you want to walk. The cart follows.</li>
+          <li><b>Keyboard:</b> arrows or WASD to push and steer. Hold Shift to go slow.</li>
+          <li><b>Space</b> or the round button turns the paint on and off.</li>
+          <li>Follow the yellow string. <b>Steady hands</b> keeps you on the line once you're close.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="result" class="sheet clear" hidden>
+    <div class="card result">
+      <p class="kick">Kickoff at seven</p>
+      <h2 id="resTitle"></h2>
+      <div id="stars" class="stars"></div>
+      <div id="resStats" class="stats"></div>
+      <div class="row">
+        <button id="againBtn" class="btn primary">Paint another field</button>
+        <button id="admireBtn" class="btn">Look around</button>
+      </div>
+    </div>
+  </section>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

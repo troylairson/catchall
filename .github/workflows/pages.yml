@@ -3,7 +3,7 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main, claude/adoring-euler-49gc23]
-    paths: ['guitar-coach/**', 'family-board/site/**', 'fraction-pocket/**', 'hive-mind/**', '.github/workflows/pages.yml']
+    paths: ['guitar-coach/**', 'family-board/site/**', 'fraction-pocket/**', 'hive-mind/**', 'field-painter/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:
@@ -37,6 +37,9 @@ jobs:
       - name: Test Hive Mind
         working-directory: hive-mind
         run: npm test
+      - name: Test Field Painter
+        working-directory: field-painter
+        run: npm test
       - name: Assemble site (app lives under /guitar/)
         run: |
           mkdir -p _site/guitar
@@ -50,6 +53,9 @@ jobs:
           # Hive Mind is static files too.
           mkdir -p _site/hive
           cp -r hive-mind/index.html hive-mind/style.css hive-mind/manifest.webmanifest hive-mind/sw.js hive-mind/src hive-mind/icons _site/hive/
+          # Field Painter is static files too.
+          mkdir -p _site/field-painter
+          cp -r field-painter/index.html field-painter/style.css field-painter/src _site/field-painter/
           cat > _site/index.html <<'HTML'
           <!doctype html>
           <meta charset="utf-8">
