@@ -1,11 +1,13 @@
 import { JOBS, buildField, lineFeet } from './fields.js';
-import { Coverage, segDist } from './coverage.js';
+import { Coverage, AreaCoverage, segDist } from './coverage.js';
+import { LOGOS, logoById, drawLogo } from './logos.js';
 import * as sfx from './audio.js';
 
 const PPF = 6;        // texture pixels per foot for the grass and paint layers
 const M = 32;         // feet of grass drawn around the field
 const VMAX = 7;       // walking pace, feet per second
 const VSLOW = 3;      // with Shift held
+const NOZZLE = 3;     // width of the wide logo nozzle, feet
 
 const $ = (id) => document.getElementById(id);
 const cv = $('game'), ctx = cv.getContext('2d');
@@ -112,7 +114,7 @@ function newState(job) {
     job, f, cov, gw, gh, grass: makeGrass(f, gw, gh), paint, pctx, poles, crowd: makeCrowd(f),
     cart: { x: -0.6, y: 0, h: 0, v: 0 }, spray: false, t: 0, ft: 0, dusk: 0, mist: [],
     wob: [Math.random() * 6, Math.random() * 6, Math.random() * 6],
-    paintFt: 0, strayRun: 0, lastHint: -99, target: null, tgtT: 0, crowdOn: false,
+    phase: 'lines', logo: null, paintFt: 0, strayRun: 0, lastHint: -99, target: null, tgtT: 0, crowdOn: false,
   };
 }
 
@@ -209,6 +211,7 @@ function update(dt) {
 
 function updatePlay(dt) {
   const c = S.cart, f = S.f;
+  if (S.phase === 'pick') { sfx.rolling(0); sfx.spray(0); return; }
   let thr = 0, turn = 0, steering = false;
   const has = (...k) => k.some((x) => keys.has(x));
   if (has('ArrowUp', 'KeyW')) thr = 1;
@@ -233,7 +236,7 @@ function updatePlay(dt) {
   c.h = wrap(c.h + (turn + wobble) * dt);
 
   // Steady hands: once you're close and lined up, the cart settles onto the line.
-  if (steady && S.spray && !steering && Math.abs(c.v) > 0.3) {
+  if (steady && S.phase === 'lines' && S.spray && !steering && Math.abs(c.v) > 0.3) {
     const nb = S.cov.nearest(c.x, c.y, 1.6);
     if (nb) {
       let d = wrap(Math.atan2(nb.seg.y1 - nb.seg.y0, nb.seg.x1 - nb.seg.x0) - c.h);
@@ -251,7 +254,9 @@ function updatePlay(dt) {
   c.y = clamp(c.y + Math.sin(c.h) * c.v * dt, -M + 4, f.W + 13);
   const moved = Math.hypot(c.x - ox, c.y - oy);
 
-  if (S.spray && moved > 1e-4) {
+  if (S.spray && moved > 1e-4 && S.phase === 'logo') {
+    logoSpray(ox, oy, c.x, c.y);
+  } else if (S.spray && moved > 1e-4) {
     paintStroke(ox, oy, c.x, c.y);
     const r = S.cov.paint(ox, oy, c.x, c.y);
     S.paintFt += moved;
@@ -265,18 +270,24 @@ function updatePlay(dt) {
   sfx.rolling(sp);
   sfx.spray(S.spray && moved > 1e-3 ? 1 : 0);
 
-  for (const s of S.cov.segs) {
-    if (!s.flag && S.cov.segDone(s)) { s.flag = true; sfx.chime(); toast(`${s.label} done`); }
+  if (S.phase === 'lines') {
+    for (const s of S.cov.segs) {
+      if (!s.flag && S.cov.segDone(s)) { s.flag = true; sfx.chime(); toast(`${s.label} done`); }
+    }
+    S.tgtT -= dt;
+    if (S.tgtT <= 0) { S.tgtT = 0.25; S.target = pickTarget(); }
+    updateHud();
+    if (S.cov.allDone) return enterPick();
+  } else {
+    updateHud();
+    const L = S.logo, l = L.layers[L.i];
+    if (l && l.cov.fraction >= 0.96) return nextLayer();
   }
-  S.tgtT -= dt;
-  if (S.tgtT <= 0) { S.tgtT = 0.25; S.target = pickTarget(); }
-  updateHud();
-  if (S.cov.allDone) return startFinale();
 
   const look = clamp(c.v * 1.3, -3, 9), k = Math.min(1, dt * 2.5);
   cam.x += (c.x + Math.cos(c.h) * look - cam.x) * k;
   cam.y += (c.y + Math.sin(c.h) * look - cam.y) * k;
-  cam.z += (playZoom() * cam.user - cam.z) * k;
+  cam.z += (playZoom() * cam.user * (S.phase === 'logo' ? 0.8 : 1) - cam.z) * k;
 }
 
 // The unfinished line nearest the cart gets the string.
@@ -290,6 +301,104 @@ function pickTarget() {
   return bestSeg;
 }
 
+/* ---------- midfield logo ---------- */
+
+function shades(hex) {
+  const n = parseInt(hex.slice(1), 16), rgb = [n >> 16, (n >> 8) & 255, n & 255];
+  return [0.94, 1, 1.05].map((k) => `rgb(${rgb.map((v) => Math.min(255, Math.round(v * k)))})`);
+}
+
+// Lay out a logo at midfield: a mask, a paint layer and a stencil sheet per colour.
+function buildLogo(logo) {
+  const f = S.f, size = Math.min(f.W * 0.45, 36), span = size + 4;
+  const ox = f.L / 2 - span / 2, oy = f.W / 2 - span / 2, px = Math.ceil(span * PPF);
+  const cell = 0.5, n = Math.ceil(span / cell);
+  const layers = logo.layers.map((l) => {
+    const mask = makeCanvas(px, px), mg = mask.getContext('2d');
+    mg.setTransform(PPF * size, 0, 0, PPF * size, px / 2, px / 2);
+    mg.fillStyle = '#000';
+    l.draw(mg);
+    const data = mg.getImageData(0, 0, px, px).data, inside = new Uint8Array(n * n);
+    for (let y = 0; y < n; y++) {
+      for (let x = 0; x < n; x++) {
+        const sx = Math.min(px - 1, Math.floor((x + 0.5) * cell * PPF)), sy = Math.min(px - 1, Math.floor((y + 0.5) * cell * PPF));
+        inside[y * n + x] = data[(sy * px + sx) * 4 + 3] > 127 ? 1 : 0;
+      }
+    }
+    const paint = makeCanvas(px, px);
+    const stencil = makeCanvas(px, px), sg = stencil.getContext('2d');
+    sg.fillStyle = 'rgba(238,236,226,.6)';
+    sg.fillRect(0, 0, px, px);
+    sg.globalCompositeOperation = 'destination-out';
+    sg.drawImage(mask, 0, 0);
+    return { ...l, mask, paint, pg: paint.getContext('2d'), stencil, shades: shades(l.color), cov: new AreaCoverage(inside, n, n, cell, ox, oy) };
+  });
+  return { logo, size, span, ox, oy, px, layers, i: 0 };
+}
+
+function logoFraction(L) {
+  const t = L.layers.reduce((a, l) => a + l.cov.total, 0);
+  return t ? L.layers.reduce((a, l) => a + l.cov.count, 0) / t : 1;
+}
+
+function logoSpray(xa, ya, xb, yb) {
+  const L = S.logo, l = L.layers[L.i];
+  if (!l) return;
+  const g = l.pg;
+  g.setTransform(PPF, 0, 0, PPF, -L.ox * PPF, -L.oy * PPF);
+  g.strokeStyle = l.shades[(Math.random() * 3) | 0];
+  g.lineWidth = NOZZLE;
+  g.lineCap = 'round';
+  g.beginPath(); g.moveTo(xa, ya); g.lineTo(xb, yb); g.stroke();
+  // The stencil keeps the paint inside the shape.
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.globalCompositeOperation = 'destination-in';
+  g.drawImage(l.mask, 0, 0);
+  g.globalCompositeOperation = 'source-over';
+  l.cov.paint(xa, ya, xb, yb, NOZZLE / 2);
+  if (Math.random() < 0.8) S.mist.push({ x: xb + (Math.random() - 0.5) * 3.4, y: yb + (Math.random() - 0.5) * 3.4, life: 0.45, c: l.color });
+}
+
+function enterPick() {
+  S.phase = 'pick';
+  setSpray(false);
+  S.target = null;
+  pointer = null;
+  keys.clear();
+  sfx.chime();
+  renderPicker();
+  showUi();
+}
+
+function renderPicker() {
+  const pick = store.get('logo.' + S.job.id, S.job.logo);
+  $('logoList').innerHTML = LOGOS.map((l) => `<button class="logobtn${l.id === pick ? ' pick' : ''}" data-logo="${l.id}"><canvas width="144" height="144" aria-hidden="true"></canvas><b>${l.name}</b><small>${l.layers.length === 1 ? 'One colour' : `${l.layers.length} colours`}</small></button>`).join('');
+  $('logoList').querySelectorAll('button').forEach((b) => {
+    const g = b.querySelector('canvas').getContext('2d');
+    g.setTransform(120, 0, 0, 120, 72, 72);
+    drawLogo(g, logoById(b.dataset.logo));
+  });
+  $('logoList').querySelector('.pick')?.focus({ preventScroll: true });
+}
+
+function chooseLogo(id) {
+  if (!id) { S.logo = null; return startFinale(); }
+  store.set('logo.' + S.job.id, id);
+  S.logo = buildLogo(logoById(id));
+  S.phase = 'logo';
+  showUi();
+  updateHud();
+  toast(`The ${S.logo.layers[0].name.toLowerCase()} stencil is down at midfield. Sweep the wide nozzle over it.`);
+}
+
+function nextLayer() {
+  const L = S.logo, done = L.layers[L.i];
+  sfx.chime();
+  L.i++;
+  if (L.i >= L.layers.length) return startFinale();
+  toast(`${done.name} done. Lifting the stencil; the ${L.layers[L.i].name.toLowerCase()} one goes down.`);
+}
+
 function startFinale() {
   mode = 'finale';
   S.ft = 0;
@@ -299,6 +408,10 @@ function startFinale() {
   pointer = null;
   S.result = S.cov.stats();
   S.result.paintFt = S.paintFt;
+  S.result.logo = S.logo ? logoFraction(S.logo) : null;
+  S.result.logoName = S.logo ? S.logo.logo.name : '';
+  if (S.logo) S.logo.i = S.logo.layers.length;
+  S.phase = 'done';
   const id = S.job.id;
   best[id] = Math.max(best[id] || 0, S.result.stars);
   store.set('best', best);
@@ -399,13 +512,14 @@ function drawWorld(sn) {
   ctx.drawImage(S.grass, -M, -M, S.gw / PPF, S.gh / PPF);
   drawGuides();
   ctx.drawImage(S.paint, -M, -M, S.gw / PPF, S.gh / PPF);
+  drawLogoLayers();
   drawStakes();
   drawPoles(sn);
   drawCrowd();
   drawCart(S.cart, sn);
   const a = ctx.globalAlpha;
-  ctx.fillStyle = '#ffffff';
   for (const m of S.mist) {
+    ctx.fillStyle = m.c || '#ffffff';
     ctx.globalAlpha = a * m.life * 0.9;
     ctx.beginPath(); ctx.arc(m.x, m.y, 0.12 + (0.45 - m.life) * 0.4, 0, 7); ctx.fill();
   }
@@ -413,6 +527,17 @@ function drawWorld(sn) {
 }
 
 // 0 until a pole switches on, then a short flicker up to full.
+function drawLogoLayers() {
+  const L = S.logo;
+  if (!L) return;
+  for (const l of L.layers) ctx.drawImage(l.paint, L.ox, L.oy, L.span, L.span);
+  const l = S.phase === 'logo' && L.layers[L.i];
+  if (!l) return;
+  ctx.drawImage(l.stencil, L.ox, L.oy, L.span, L.span);
+  ctx.fillStyle = '#ff7a1a';
+  for (const [x, y] of [[0, 0], [1, 0], [0, 1], [1, 1]]) ctx.fillRect(L.ox + x * L.span - 0.3, L.oy + y * L.span - 0.3, 0.6, 0.6);
+}
+
 function lightLevel(p) {
   if (p.on < 0) return 0;
   const t = S.ft - p.on;
@@ -507,6 +632,10 @@ function drawCart(c, sn) {
   for (const [x, y] of [[0.9, -1.45], [0.9, 1.05], [-1.5, -1.45], [-1.5, 1.05]]) ctx.fillRect(x, y, 0.9, 0.4);
   ctx.fillStyle = '#f06a1c';
   ctx.beginPath(); ctx.roundRect(-1.6, -1.1, 3.2, 2.2, 0.35); ctx.fill();
+  if (S.phase === 'logo') {
+    ctx.fillStyle = '#3b3f44';
+    ctx.fillRect(1.1, -NOZZLE / 2, 0.35, NOZZLE);
+  }
   ctx.fillStyle = '#e9ecef';
   ctx.beginPath(); ctx.arc(0.2, 0, 0.66, 0, 7); ctx.fill();
   ctx.strokeStyle = '#9aa1a8'; ctx.lineWidth = 0.08; ctx.stroke();
@@ -564,6 +693,12 @@ function drawMini() {
     g.beginPath(); line(g, s); g.stroke();
   }
   g.globalAlpha = 1;
+  const L = S.logo;
+  if (L) {
+    const cur = S.phase === 'logo' && L.layers[L.i];
+    if (cur) { g.globalAlpha = 0.35; g.drawImage(cur.mask, L.ox, L.oy, L.span, L.span); g.globalAlpha = 1; }
+    for (const l of L.layers) g.drawImage(l.paint, L.ox, L.oy, L.span, L.span);
+  }
   if (mode === 'play') {
     g.fillStyle = '#ff7a1a';
     g.beginPath(); g.arc(S.cart.x, S.cart.y, 3.2 / m.s, 0, 7); g.fill();
@@ -586,11 +721,19 @@ function updateHud() {
   const cov = S.cov, frac = cov.fraction;
   const done = cov.segs.filter((s) => s.flag).length;
   $('meterFill').style.width = (frac * 100).toFixed(1) + '%';
+  if (mode === 'play' && S.phase === 'logo') {
+    const L = S.logo, l = L.layers[L.i], lf = logoFraction(L);
+    $('meterFill').style.width = (lf * 100).toFixed(1) + '%';
+    const st = l ? `${L.logo.name} logo · ${l.name} stencil ${Math.floor(l.cov.fraction * 100)}%${L.layers.length > 1 ? ` · ${L.i + 1} of ${L.layers.length}` : ''}` : '';
+    if (st !== hudCache) { hudCache = st; $('jobStatus').textContent = st; }
+    $('doneBtn').hidden = lf < 0.85;
+    return;
+  }
   const status = mode === 'play'
     ? `${Math.floor(frac * 100)}% painted · ${done} of ${cov.segs.length} lines`
     : 'All lines painted';
   if (status !== hudCache) { hudCache = status; $('jobStatus').textContent = status; }
-  $('doneBtn').hidden = !(mode === 'play' && frac >= 0.85);
+  $('doneBtn').hidden = !(mode === 'play' && S.phase === 'lines' && frac >= 0.85);
 }
 
 function setSpray(on) {
@@ -608,8 +751,11 @@ function starRow(n) {
 function showUi() {
   $('menu').hidden = mode !== 'menu';
   $('hud').hidden = mode === 'menu';
-  $('controls').hidden = mode !== 'play';
-  $('mini').hidden = mode !== 'play';
+  const picking = mode === 'play' && S.phase === 'pick';
+  $('controls').hidden = mode !== 'play' || picking;
+  $('logoPick').hidden = !picking;
+  $('steadyBtn').hidden = !!S && S.phase === 'logo';
+  $('mini').hidden = mode !== 'play' || picking;
   $('result').hidden = true;
 }
 
@@ -626,7 +772,7 @@ function renderMenu() {
     const ft = Math.round(lineFeet(buildField(job).segs) / 10) * 10;
     const mins = Math.max(2, Math.round(ft / VMAX / 60 * 1.4));
     const b = best[job.id] || 0;
-    return `<button class="jobbtn" data-job="${job.id}">${svgFor(job)}<span><b>${job.name}</b><small>${job.blurb} ${ft.toLocaleString()} ft of line, about ${mins} minutes.</small></span><span class="best" aria-label="${b ? `Best: ${b} of 3 stars` : 'Not painted yet'}">${b ? starRow(b) : ''}</span></button>`;
+    return `<button class="jobbtn" data-job="${job.id}">${svgFor(job)}<span><b>${job.name}</b><small>${job.blurb} ${ft.toLocaleString()} ft of line and a midfield logo, about ${mins + 2} minutes.</small></span><span class="best" aria-label="${b ? `Best: ${b} of 3 stars` : 'Not painted yet'}">${b ? starRow(b) : ''}</span></button>`;
   }).join('');
 }
 
@@ -653,7 +799,8 @@ function start(state) {
   setSpray(S.spray);
   hudCache = '';
   updateHud();
-  if (!S.cov.count) toast('Turn the spray on and push. The near sideline is straight ahead.');
+  if (S.phase === 'pick') renderPicker();
+  else if (!S.cov.count) toast('Turn the spray on and push. The near sideline is straight ahead.');
 }
 
 function showResult() {
@@ -666,7 +813,7 @@ function showResult() {
     [`${Math.floor(r.coverage * 100)}%`, 'Lines covered'],
     [`${Math.round(r.neatness * 100)}%`, 'Straightness'],
     [`${Math.round(r.stray)} ft`, 'Stray paint'],
-    [`${Math.round(r.paintFt).toLocaleString()} ft`, 'Paint laid'],
+    r.logo == null ? ['None', 'Logo'] : [`${Math.floor(r.logo * 100)}%`, `${r.logoName} logo`],
   ];
   $('resStats').innerHTML = stats.map(([v, l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
   $('result').hidden = false;
@@ -723,7 +870,15 @@ $('sprayBtn').addEventListener('click', () => setSpray(!S.spray));
 $('steadyBtn').addEventListener('click', () => { setSteady(!steady); toast(steady ? 'Steady hands on: the cart settles onto a line once you are close.' : 'Steady hands off: every wobble is yours.'); });
 $('muteBtn').addEventListener('click', () => setMute(!muted));
 $('menuBtn').addEventListener('click', goMenu);
-$('doneBtn').addEventListener('click', () => mode === 'play' && startFinale());
+$('doneBtn').addEventListener('click', () => {
+  if (mode !== 'play') return;
+  if (S.phase === 'lines') enterPick(); else if (S.phase === 'logo') startFinale();
+});
+$('logoList').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (b && mode === 'play' && S.phase === 'pick') chooseLogo(b.dataset.logo);
+});
+$('skipLogo').addEventListener('click', () => mode === 'play' && S.phase === 'pick' && chooseLogo(null));
 $('againBtn').addEventListener('click', goMenu);
 $('admireBtn').addEventListener('click', () => { $('result').hidden = true; toast('Tap the field when you are ready to move on.'); });
 $('jobs').addEventListener('click', (e) => {
@@ -750,9 +905,19 @@ function frame(now) {
 
 // A tiny hook for automated checks: paint the rest of the current field.
 window.fieldPainter = {
+  place(x, y, h = 0) { if (S) Object.assign(S.cart, { x, y, h }); },
   finish() {
     if (mode !== 'play') return;
-    for (const s of S.cov.segs) if (!S.cov.segDone(s)) prepaint(s);
+    if (S.phase === 'lines') for (const s of S.cov.segs) if (!S.cov.segDone(s)) prepaint(s);
+    if (S.phase !== 'logo') return;
+    const l = S.logo.layers[S.logo.i], g = l.pg;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.drawImage(l.mask, 0, 0);
+    g.globalCompositeOperation = 'source-in';
+    g.fillStyle = l.color;
+    g.fillRect(0, 0, S.logo.px, S.logo.px);
+    g.globalCompositeOperation = 'source-over';
+    l.cov.fillAll();
   },
 };
 

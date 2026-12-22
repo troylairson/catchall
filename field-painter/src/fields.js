@@ -3,9 +3,9 @@
 export const YD = 3;
 
 export const JOBS = [
-  { id: 'peewee', name: 'Pee-wee practice', blurb: 'A 40-yard grid for Saturday flag football.', goal: 40, ez: 0, width: 25, every: 10 },
-  { id: 'middle', name: 'Middle school', blurb: 'Eighty yards with end zones, lines every 10.', goal: 80, ez: 10, width: 40, every: 10 },
-  { id: 'friday', name: 'Friday night', blurb: 'The full field, lines every 5 yards.', goal: 100, ez: 10, width: 160 / 3, every: 5 },
+  { id: 'peewee', name: 'Pee-wee practice', blurb: 'A 40-yard grid for Saturday flag football.', goal: 40, ez: 0, width: 25, every: 10, logo: 'star' },
+  { id: 'middle', name: 'Middle school', blurb: 'Eighty yards with end zones, lines every 10.', goal: 80, ez: 10, width: 40, every: 10, logo: 'paw' },
+  { id: 'friday', name: 'Friday night', blurb: 'The full field, lines every 5 yards.', goal: 100, ez: 10, width: 160 / 3, every: 5, logo: 'bolt' },
 ];
 
 export function buildField(job) {

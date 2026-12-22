@@ -72,3 +72,23 @@ test('star thresholds', () => {
   assert.equal(starsFor({ coverage: 0.99, neatness: 0.9, strayShare: 0.1 }), 2);
   assert.equal(starsFor({ coverage: 0.99, neatness: 0.9, strayShare: 0.02 }), 3);
 });
+
+test('area coverage counts only cells inside the stencil', async () => {
+  const { AreaCoverage } = await import('../src/coverage.js');
+  // A 10 ft disc on a 0.5 ft grid, centred at (100, 50).
+  const cell = 0.5, n = 24, ox = 100 - 6, oy = 50 - 6;
+  const inside = new Uint8Array(n * n);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    inside[y * n + x] = Math.hypot(ox + (x + 0.5) * cell - 100, oy + (y + 0.5) * cell - 50) <= 5 ? 1 : 0;
+  }
+  const a = new AreaCoverage(inside, n, n, cell, ox, oy);
+  assert.ok(a.total > 300);
+  // Painting far outside the stencil does nothing.
+  assert.equal(a.paint(0, 0, 20, 0, 1.5), 0);
+  // One pass through the middle with a 3 ft nozzle covers a strip.
+  a.paint(94, 50, 106, 50, 1.5);
+  assert.ok(a.fraction > 0.2 && a.fraction < 0.45, String(a.fraction));
+  // Sweeping back and forth every 2.5 ft covers it all.
+  for (let y = 44; y <= 56; y += 2.5) a.paint(94, y, 106, y, 1.5);
+  assert.equal(a.fraction, 1);
+});

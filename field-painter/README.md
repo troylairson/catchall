@@ -6,6 +6,12 @@ and yard lines. There's no clock. When every line is done the sun goes down,
 the stadium lights come on, the crowd fills the bleachers and your work is
 scored.
 
+Once every line is down you pick a midfield logo (star, paw, bolt or
+football) or skip it. A stencil goes down at the 50 for each colour and the
+cart switches to a 3 ft wide nozzle: sweep it back and forth until the
+shape is filled (96% per colour), and the next stencil goes down. The
+stencil catches overspray, so nothing outside the shape counts against you.
+
 Prototype. Three jobs: Pee-wee practice (about 2 minutes), Middle school
 (about 6) and Friday night (about 15).
 
@@ -28,6 +34,8 @@ wide). A line is done at 97%.
 - **Straightness:** average distance between your paint and the line it was
   meant for, where 1 ft off scores 0%.
 - **Stray paint:** feet of paint more than 1 ft from any line.
+- **Logo:** share of the logo's stencil openings filled, across all colours.
+  It is shown on its own and doesn't change the stars.
 - Stars: 1 for finishing, 2 with full coverage and 70%+ straightness, 3 with
   85%+ straightness and under 6% stray paint.
 
@@ -36,7 +44,9 @@ wide). A line is done at 97%.
 Plain HTML/CSS/JS modules, no build step.
 
 - `src/fields.js`: field layouts (in feet) for each job.
-- `src/coverage.js`: line sampling, coverage, straightness and stars.
+- `src/coverage.js`: line sampling, coverage, straightness and stars, plus
+  area coverage for the logo stencils.
+- `src/logos.js`: the midfield logos, drawn as one shape per colour.
 - `src/main.js`: cart physics, camera, canvas rendering, the dusk finale and the UI.
 - `src/audio.js`: synthesized breeze, birds, spray hiss, cart roll, lights and crowd.
 

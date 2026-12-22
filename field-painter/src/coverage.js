@@ -103,3 +103,42 @@ export class Coverage {
     return { ...r, stars: starsFor(r) };
   }
 }
+
+// Coverage of a filled stencil shape. `inside` marks the grid cells (each
+// `cell` feet square, the grid's top-left corner at ox, oy) that are part of
+// the shape; a cell is painted when the nozzle's centre passes within r feet
+// of the cell's centre.
+export class AreaCoverage {
+  constructor(inside, w, h, cell, ox, oy) {
+    Object.assign(this, { inside, w, h, cell, ox, oy });
+    this.painted = new Uint8Array(w * h);
+    this.total = inside.reduce((n, v) => n + (v ? 1 : 0), 0);
+    this.count = 0;
+  }
+
+  paint(xa, ya, xb, yb, r) {
+    const { cell, ox, oy, w, h } = this;
+    const c0 = Math.max(0, Math.floor((Math.min(xa, xb) - r - ox) / cell));
+    const c1 = Math.min(w - 1, Math.floor((Math.max(xa, xb) + r - ox) / cell));
+    const r0 = Math.max(0, Math.floor((Math.min(ya, yb) - r - oy) / cell));
+    const r1 = Math.min(h - 1, Math.floor((Math.max(ya, yb) + r - oy) / cell));
+    let fresh = 0;
+    for (let y = r0; y <= r1; y++) {
+      for (let x = c0; x <= c1; x++) {
+        const i = y * w + x;
+        if (!this.inside[i] || this.painted[i]) continue;
+        if (segDist(ox + (x + 0.5) * cell, oy + (y + 0.5) * cell, xa, ya, xb, yb).d <= r) {
+          this.painted[i] = 1; this.count++; fresh++;
+        }
+      }
+    }
+    return fresh;
+  }
+
+  fillAll() {
+    for (let i = 0; i < this.inside.length; i++) if (this.inside[i]) this.painted[i] = 1;
+    this.count = this.total;
+  }
+
+  get fraction() { return this.total ? this.count / this.total : 1; }
+}

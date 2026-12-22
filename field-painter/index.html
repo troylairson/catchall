@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <title>Field Painter</title>
-  <meta name="claude:search" content="A relaxing browser game where you push a line-marking cart around a top-down football field and paint the sidelines, goal lines and yard lines. There is no clock; lines are scored for coverage and straightness, and when you finish the sun sets, the stadium lights come on and the crowd arrives. A calm groundskeeping simulator.">
+  <meta name="claude:search" content="A relaxing browser game where you push a line-marking cart around a top-down football field and paint the sidelines, goal lines and yard lines, then sweep paint through stencils to fill in a midfield logo. There is no clock; lines are scored for coverage and straightness, and when you finish the sun sets, the stadium lights come on and the crowd arrives. A calm groundskeeping simulator.">
   <meta name="description" content="A relaxing football field line-painting game. Push the cart, follow the string, and get the field ready for kickoff.">
   <meta name="theme-color" content="#14301d">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -52,6 +52,16 @@
           <li>Follow the yellow string. <b>Steady hands</b> keeps you on the line once you're close.</li>
         </ul>
       </div>
+    </div>
+  </section>
+
+  <section id="logoPick" class="sheet clear" hidden>
+    <div class="card">
+      <p class="kick">Every line is down</p>
+      <h2 class="pick-title">Pick the midfield logo</h2>
+      <p class="lede">A stencil goes down at the 50 for each colour. Sweep the wide nozzle back and forth over it; the stencil catches the overspray.</p>
+      <div id="logoList" class="logos"></div>
+      <div class="row"><button id="skipLogo" class="btn">Skip the logo this week</button></div>
     </div>
   </section>
 
