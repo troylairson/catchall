@@ -16,7 +16,7 @@ export const FIRST = { slider: 1, shadow: 4, lunger: 7 };
 function draft(n, rand) {
   const hard = Math.min(n, 24);
   const between = (lo, hi) => lo + rand() * (hi - lo);
-  const rows = Math.min(8, 4 + Math.floor(hard / 3));
+  const rows = Math.min(13, 6 + Math.floor(hard / 3));
   const top = ZONE + 34;
   const bottom = H - ZONE - 62;
   const gap = (bottom - top) / (rows - 1);
@@ -24,9 +24,11 @@ function draft(n, rand) {
   // Deal out a kind for each row, then shuffle.
   const kinds = [];
   if (n >= FIRST.shadow) kinds.push('shadow');
-  if (n >= 14) kinds.push('shadow');
+  if (n >= 9) kinds.push('shadow');
+  if (n >= 16) kinds.push('shadow');
   if (n >= FIRST.lunger) kinds.push('lunger');
   if (n >= 11) kinds.push('lunger');
+  if (n >= 18) kinds.push('lunger');
   while (kinds.length < rows) kinds.push(kinds.length % 2 ? 'slider' : 'post');
   for (let i = kinds.length - 1; i > 0; i--) {
     const j = Math.floor(rand() * (i + 1));

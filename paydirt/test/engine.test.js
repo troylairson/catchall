@@ -34,7 +34,7 @@ test('sliders stay between their marks', () => {
 });
 
 test('a lunger goes where you were, then is harmless on the turf', () => {
-  const s = newPlay({ defs: [{ kind: 'lunger', x: 180, y: 500 }] });
+  const s = newPlay({ defs: [{ kind: 'lunger', x: 180, y: START.y - 116 }] });
   run(s, 0, -1, 0.4);
   while (!s.result && s.defs[0].mode !== 'dive') run(s, 1, 0, 1 / 120);
   run(s, 1, 0, 0.6);

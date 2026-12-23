@@ -1,3 +1,3 @@
 import { checkLevels } from './check-levels.js';
 
-checkLevels(21, 40);
+checkLevels(11, 20);

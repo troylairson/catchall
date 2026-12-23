@@ -9,6 +9,8 @@ const c = canvas.getContext('2d');
 const turf = document.createElement('canvas');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const DT = 1 / 120;
+const VIEW = 540; // how much field a wide window shows, top to bottom
+const PAD = 8; // grass past each end line
 
 // ---- What's kept between visits (on this device only)
 const KEY = 'paydirt';
@@ -201,21 +203,34 @@ function showSound() {
 let scale = 1;
 let ratio = 1;
 let ox = 0;
-let oy = 0;
+let viewH = VIEW;
+let cam = null; // field y at the top of the screen; null means jump there
 
 function resize() {
   const w = canvas.clientWidth;
   const h = canvas.clientHeight;
   if (!w || !h) return;
   ratio = Math.min(devicePixelRatio || 1, 3);
-  canvas.width = turf.width = Math.round(w * ratio);
-  canvas.height = turf.height = Math.round(h * ratio);
-  scale = Math.min(w / (W + 20), h / (H + 14));
+  canvas.width = Math.round(w * ratio);
+  canvas.height = Math.round(h * ratio);
+  scale = Math.min(w / (W + 20), h / VIEW);
   ox = (w - W * scale) / 2;
-  oy = (h - H * scale) / 2;
+  viewH = h / scale;
+  cam = null;
+  // The whole field is painted once, then scrolled. Phones cap canvas size.
+  const long = (H + PAD * 2) * scale;
+  const fine = Math.min(ratio, Math.sqrt(12e6 / (w * long)));
+  turf.width = Math.round(w * fine);
+  turf.height = Math.round(long * fine);
   const t = turf.getContext('2d');
-  t.setTransform(scale * ratio, 0, 0, scale * ratio, ox * ratio, oy * ratio);
-  drawField(t, { left: -ox / scale, right: (w - ox) / scale, top: -oy / scale, bottom: (h - oy) / scale });
+  t.setTransform(scale * fine, 0, 0, scale * fine, ox * fine, PAD * scale * fine);
+  drawField(t, { left: -ox / scale, right: (w - ox) / scale, top: -PAD, bottom: H + PAD });
+}
+
+/** Keep the runner low on the screen so most of the view is what's ahead. */
+function follow(dt) {
+  const want = Math.max(-PAD, Math.min(H + PAD - viewH, play.player.y - viewH * 0.74));
+  cam = cam === null || calm.matches ? want : cam + (want - cam) * (1 - Math.exp(-8 * dt));
 }
 const sizer = new ResizeObserver(resize);
 sizer.observe(canvas);
@@ -223,11 +238,11 @@ document.fonts?.load('30px Graduate').then(resize, () => {});
 
 function render(now) {
   c.setTransform(1, 0, 0, 1, 0, 0);
-  c.drawImage(turf, 0, 0);
+  c.drawImage(turf, 0, -(cam + PAD) * scale * ratio, canvas.width, (H + PAD * 2) * scale * ratio);
   let shake = 0;
   if (mode === 'tackled' && !calm.matches) shake = Math.max(0, 0.25 - since) * 24;
   c.setTransform(scale * ratio, 0, 0, scale * ratio,
-    (ox + Math.sin(now * 90) * shake) * ratio, (oy + Math.cos(now * 70) * shake) * ratio);
+    (ox + Math.sin(now * 90) * shake) * ratio, (-cam * scale + Math.cos(now * 70) * shake) * ratio);
   drawPlay(c, play, { face, moving, since }, now);
   for (const f of confetti) {
     c.fillStyle = f.color;
@@ -237,10 +252,10 @@ function render(now) {
     c.fillRect(-4, -2.5, 8, 5);
     c.restore();
   }
-  if (mode === 'scored') shout(c, 'Touchdown!', `+${points}`, H * 0.36, since);
+  if (mode === 'scored') shout(c, 'Touchdown!', `+${points}`, cam + viewH * 0.42, since);
   if (mode === 'tackled') {
     const y = play.player.y;
-    shout(c, 'Tackled', spotText(y), y > H / 2 ? y - 110 : y + 80, since);
+    shout(c, 'Tackled', spotText(y), y - cam > 190 ? y - 110 : y + 80, since);
   }
   if (stick && mode === 'live') {
     c.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -283,6 +298,8 @@ function frame(ms) {
     f.x += f.vx * dt; f.y += f.vy * dt; f.r += dt * 7;
     f.vx *= 1 - dt * 2; f.vy *= 1 - dt * 1.5;
   }
+  if (cam === null && !canvas.clientHeight) { requestAnimationFrame(frame); return; }
+  follow(dt);
   render(ms / 1000);
   requestAnimationFrame(frame);
 }

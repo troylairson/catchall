@@ -1,7 +1,8 @@
 # Paydirt
 
-A one-screen football running game. Steer the ball carrier from the bottom of
-the field to the end zone at the top without getting tackled. You get four
+A scrolling football running game. Steer the ball carrier up the field to the
+end zone at the top without getting tackled. About half the field shows at once
+and the view follows you. You get four
 downs per level; score on 1st down for a 2-point bonus.
 
 | Defender | From level | What he does |

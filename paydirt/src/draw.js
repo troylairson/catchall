@@ -22,7 +22,7 @@ export function drawField(c, view) {
   const rand = rng(11);
 
   // Mown stripes run right off the field.
-  const band = YARD * 10;
+  const band = YARD * 5;
   for (let i = Math.floor((top - ZONE) / band); ZONE + i * band < bottom; i++) {
     c.fillStyle = i % 2 ? '#3f9142' : '#4a9f4a';
     c.fillRect(left, ZONE + i * band, right - left, band + 1);
@@ -32,7 +32,7 @@ export function drawField(c, view) {
   c.fillRect(left, top, -left, bottom - top);
   c.fillRect(W, top, right - W, bottom - top);
   // Grass flecks.
-  for (let i = 0; i < 900; i++) {
+  for (let i = 0; i < 1800; i++) {
     c.fillStyle = i % 2 ? 'rgba(255,255,200,.07)' : 'rgba(0,40,10,.09)';
     c.fillRect(rand() * W, rand() * H, 1.4, 4);
   }

@@ -2,8 +2,8 @@
 // screen (the end zone you're running to).
 
 export const W = 360;
-export const H = 640;
-export const ZONE = 48; // end zone depth
+export const ZONE = 64; // end zone depth
+export const H = 1200 + ZONE * 2; // about twice what fits on screen
 export const GOAL = ZONE; // y of the goal line you're running to
 export const YARD = (H - ZONE * 2) / 100;
 export const DOWNS = 4;
@@ -133,7 +133,7 @@ const MOVES = [[0, -1], [-D, -D], [D, -D], [-1, 0], [1, 0], [0, 0], [0, 1]];
  * every tackler and `beat` is how long each move is held, so a "yes" means a
  * person has room for error. Returns the moves, or null if none was found.
  */
-export function solve(level, { margin = 3, beat = 0.2, maxTime = 14 } = {}) {
+export function solve(level, { margin = 3, beat = 0.2, maxTime = 20 } = {}) {
   const sub = 4;
   const maxBeats = Math.round(maxTime / beat);
   const copy = (s) => ({ ...s, player: { ...s.player }, defs: s.defs.map((d) => ({ ...d })) });
@@ -159,7 +159,7 @@ export function solve(level, { margin = 3, beat = 0.2, maxTime = 14 } = {}) {
           return path.reverse();
         }
         if (s.result) continue;
-        const key = (here.beats * 100 + ((s.player.x / 14) | 0)) * 100 + ((s.player.y / 14) | 0);
+        const key = (here.beats * 100 + ((s.player.x / 20) | 0)) * 100 + ((s.player.y / 20) | 0);
         if (seen.has(key)) continue;
         seen.add(key);
         push(here);
