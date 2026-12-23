@@ -1,0 +1,44 @@
+:root { color-scheme: dark; --board: #16241b; --chalk: #fdfaf0; --gold: #ffc83d; --red: #c8322b; }
+* { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body {
+  margin: 0; display: flex; flex-direction: column; overflow: hidden; overscroll-behavior: none;
+  background: var(--board); color: var(--chalk);
+  font: 500 16px/1.4 Barlow, system-ui, sans-serif;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.board {
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  padding: calc(8px + env(safe-area-inset-top, 0px)) 16px 4px;
+}
+dl { margin: 0; flex: 1; max-width: 420px; display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 8px; }
+dl div { text-align: center; }
+dt { font-size: 13px; line-height: 1.2; color: #b9c7bb; }
+dd { margin: 0; font: 24px/1.15 Graduate, Rockwell, Georgia, serif; font-variant-numeric: tabular-nums; }
+dl div:nth-child(2) dd { color: var(--gold); }
+#tip { margin: 0; min-height: 28px; padding: 0 16px 6px; text-align: center; font-size: 15px; line-height: 22px; color: #dfe7dc; }
+#stage { position: relative; flex: 1; min-height: 0; overflow: hidden; touch-action: none; }
+#game { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#card {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(340px, calc(100% - 40px)); max-height: calc(100% - 16px); overflow-y: auto;
+  padding: 24px 24px 26px; text-align: center;
+  background: var(--red); border: 4px solid var(--chalk); border-radius: 6px;
+  box-shadow: 0 0 0 4px var(--red), 0 14px 0 4px rgb(10 30 14 / .35);
+}
+#card[hidden] { display: none; }
+h1 { margin: 0 0 10px; font: 40px/1.05 Graduate, Rockwell, Georgia, serif; }
+#card p { margin: 0 0 12px; }
+#card div { display: grid; gap: 10px; margin-top: 18px; }
+button { font: 600 17px/1 Barlow, system-ui, sans-serif; color: inherit; cursor: pointer; }
+#card button { min-height: 50px; border: 0; border-radius: 4px; background: var(--gold); color: #2a1a05; font-size: 19px; }
+#card button.quiet { background: none; color: var(--chalk); border: 2px solid var(--chalk); font-size: 17px; }
+#card button[hidden] { display: none; }
+#mute { width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border: 0; background: none; }
+#mute[aria-pressed="false"] .on, #mute[aria-pressed="true"] .off { display: none; }
+button:focus-visible { outline: 3px solid var(--chalk); outline-offset: 3px; }
+@media (max-height: 480px) {
+  h1 { font-size: 28px; }
+  #card { padding: 14px 20px; }
+  #cardHelp { display: none; }
+}

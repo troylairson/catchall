@@ -1,0 +1,10 @@
+{
+  "name": "paydirt",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Paydirt: a one-screen football running game. Static files, no build step.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}

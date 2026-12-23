@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Paydirt</title>
+  <meta name="claude:search" content="Paydirt is a one-screen arcade football running game. Steer the ball carrier from the bottom of the field to the end zone at the top, past tacklers who stand still, slide side to side, mirror you or dive. Four downs per level, endless levels. Bright top-down grass field with a stadium scoreboard. Similar to Return Man or a football Frogger.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="description" content="Run it from the bottom of the field to the top without getting tackled. Four downs. No ads.">
+  <meta name="theme-color" content="#16241b">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-title" content="Paydirt">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Graduate&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="board">
+    <dl>
+      <div><dt>Level</dt><dd id="level">1</dd></div>
+      <div><dt>Down</dt><dd id="down">1st</dd></div>
+      <div><dt>Score</dt><dd id="score">0</dd></div>
+      <div><dt>Best</dt><dd id="best">0</dd></div>
+    </dl>
+    <button id="mute" aria-label="Sound" aria-pressed="true">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="on" d="M16 9q2 3 0 6M18.5 6.5q4 5.500 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </header>
+  <p id="tip" role="status"></p>
+  <main id="stage">
+    <canvas id="game" aria-label="Football field"></canvas>
+    <section id="card" role="dialog" aria-labelledby="cardTitle">
+      <h1 id="cardTitle">Paydirt</h1>
+      <p id="cardText">Run from the bottom to the top without getting tackled. You get four downs per level.</p>
+      <p id="cardHelp">Drag anywhere to steer, or use the arrow keys or WASD. The defense never stops moving, so read it before you go.</p>
+      <div><button id="primary">Play</button><button id="secondary" class="quiet" hidden>Start over</button></div>
+    </section>
+  </main>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
