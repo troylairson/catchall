@@ -11,59 +11,48 @@ export function rng(seed) {
   };
 }
 
-export const FIRST = { slider: 1, shadow: 4, lunger: 7 };
+export const FIRST = { slider: 1, lunger: 4 };
 
 function draft(n, rand) {
   const hard = Math.min(n, 24);
   const between = (lo, hi) => lo + rand() * (hi - lo);
-  const rows = Math.min(13, 6 + Math.floor(hard / 3));
+  const rows = Math.min(11, 6 + Math.floor(hard / 4));
   const top = ZONE + 34;
   const bottom = H - ZONE - 62;
   const gap = (bottom - top) / (rows - 1);
 
   // Deal out a kind for each row, then shuffle.
   const kinds = [];
-  if (n >= FIRST.shadow) kinds.push('shadow');
-  if (n >= 9) kinds.push('shadow');
-  if (n >= 16) kinds.push('shadow');
-  if (n >= FIRST.lunger) kinds.push('lunger');
-  if (n >= 11) kinds.push('lunger');
-  if (n >= 18) kinds.push('lunger');
-  while (kinds.length < rows) kinds.push(kinds.length % 2 ? 'slider' : 'post');
+  for (const from of [FIRST.lunger, 8, 13, 18]) if (n >= from) kinds.push('lunger');
+  while (kinds.length < rows) kinds.push(kinds.length % 2 ? 'slider' : 'shadow');
   for (let i = kinds.length - 1; i > 0; i--) {
     const j = Math.floor(rand() * (i + 1));
     [kinds[i], kinds[j]] = [kinds[j], kinds[i]];
   }
 
+  // No divers in your face at the snap: swap one out of the row by the start.
+  if (kinds[rows - 1] === 'lunger') {
+    const j = kinds.findIndex((k) => k !== 'lunger');
+    [kinds[rows - 1], kinds[j]] = [kinds[j], kinds[rows - 1]];
+  }
+
+  // How often a row gets two men, each guarding his own side.
+  const pairs = Math.min(0.6, 0.1 + hard * 0.025);
+
   const defs = [];
   kinds.forEach((kind, i) => {
     const y = top + i * gap;
-    if (kind === 'post') {
-      const count = n < 3 ? 3 : n < 10 ? 4 : 5;
-      const slot = W / count;
-      for (let k = 0; k < count; k++) {
-        const x = slot * (k + 0.5) + between(-0.26, 0.26) * slot;
-        defs.push({ kind, x, y: y + between(-7, 7) });
-      }
-    } else if (kind === 'slider') {
-      const speed = () => 46 + hard * 3.2 + rand() * 26;
-      if (n >= 3 && rand() < 0.6) {
-        // Two men splitting the field.
-        const mid = between(W * 0.4, W * 0.6);
-        for (const [a, b] of [[20, mid - 14], [mid + 14, W - 20]]) {
-          defs.push({ kind, y, a, b, speed: speed(), phase: rand() * (b - a) * 2 });
-        }
+    const mid = between(W * 0.4, W * 0.6);
+    const zones = rand() < pairs ? [[20, mid - 14], [mid + 14, W - 20]] : [[20, W - 20]];
+    for (const [a, b] of zones) {
+      const who = { kind, y: y + between(-7, 7), a, b };
+      if (kind === 'slider') {
+        const speed = (50 + hard * 3 + rand() * 26) * (zones.length === 1 ? 1.35 : 1);
+        defs.push({ ...who, speed, chase: 24 + hard * 1.1, phase: rand() * (b - a) * 2 });
       } else {
-        const a = 20;
-        const b = W - 20;
-        defs.push({ kind, y, a, b, speed: speed() * 1.35, phase: rand() * (b - a) * 2 });
+        const x = a + (b - a) * between(0.25, 0.75);
+        defs.push({ ...who, x, speed: kind === 'shadow' ? 34 + hard * 1.4 : 30 });
       }
-    } else if (kind === 'shadow') {
-      defs.push({ kind, x: between(W * 0.35, W * 0.65), y, speed: 48 + hard * 1.4 });
-    } else {
-      const x = between(W * 0.2, W * 0.42);
-      defs.push({ kind, x, y });
-      defs.push({ kind, x: x + between(W * 0.34, W * 0.42), y: y + between(-8, 8) });
     }
   });
   return { n, defs };

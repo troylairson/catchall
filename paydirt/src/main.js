@@ -33,9 +33,8 @@ let confetti = [];
 const ordinal = (n) => ['1st', '2nd', '3rd', '4th'][n - 1];
 
 const TIPS = {
-  [FIRST.slider]: 'Navy stands still. White slides side to side.',
-  2: 'Defenders keep moving while you wait. Time it.',
-  [FIRST.shadow]: 'New: purple mirrors you. Fake wide, then cut back.',
+  [FIRST.slider]: "White patrols until you're close. Purple mirrors you.",
+  2: 'Everyone follows you. Go wide, then cut back.',
   [FIRST.lunger]: 'New: orange dives if you enter his ring. Sidestep him.',
 };
 

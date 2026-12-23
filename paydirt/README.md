@@ -7,10 +7,9 @@ downs per level; score on 1st down for a 2-point bonus.
 
 | Defender | From level | What he does |
 | --- | --- | --- |
-| Navy | 1 | Stands still |
-| White | 1 | Slides side to side at a constant speed |
-| Purple | 4 | Mirrors you left and right while you're in front of him |
-| Orange | 7 | Dives at you once you enter his ring, then lies there for a moment |
+| White | 1 | Patrols side to side, then tracks you left and right once you're close |
+| Purple | 1 | Mirrors you from farther off, and faster |
+| Orange | 4 | Drifts with you, dives once you enter his ring, then lies there for a moment |
 
 Drag anywhere to steer, or use the arrow keys or WASD. M mutes.
 

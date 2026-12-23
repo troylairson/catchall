@@ -9,7 +9,6 @@ const TAU = Math.PI * 2;
 
 // The visitors: one uniform per job, so you can read them at a glance.
 const KIT = {
-  post: { jersey: '#1d3557', trim: '#0f2038', helmet: '#e9eef2', stripe: '#1d3557', size: 1.24 },
   slider: { jersey: '#f4f6f5', trim: '#1d3557', helmet: '#1d3557', stripe: '#f4f6f5', size: 1.05 },
   shadow: { jersey: '#6b3fa0', trim: '#43246b', helmet: '#f2e9ff', stripe: '#6b3fa0', size: 1.05 },
   lunger: { jersey: '#f07f1b', trim: '#8f4206', helmet: '#2b2119', stripe: '#f07f1b', size: 1.05 },
@@ -192,7 +191,7 @@ export function football(c, x, y, turn, size = 1) {
   c.restore();
 }
 
-/** Chalk marks under the players: where sliders travel, how near is too near. */
+/** Chalk marks under the players: where white patrols, how near is too near. */
 function marks(c, defs) {
   c.lineWidth = 2;
   for (const d of defs) {
@@ -222,7 +221,6 @@ export function drawPlay(c, s, look, now) {
     const made = s.result === 'tackle' && s.tackler === i;
     let face = Math.atan2(p.x - d.x, -(p.y - d.y));
     let o = { stride: now * 3 + i, arms: 0.45 + Math.sin(now * 3 + i) * 0.12, sideways: true };
-    if (d.kind === 'post') o = { stride: Math.sin(now * 2 + i) * 0.4, arms: 0.8 + Math.sin(now * 2 + i) * 0.1, sideways: true };
     if (d.kind === 'slider') { o.stride = now * 13 + i; face = Math.PI + Math.max(-0.5, Math.min(0.5, (d.x - p.x) / 160)); }
     if (d.kind === 'shadow') { o.stride = now * 11; face = Math.max(-1, Math.min(1, (d.x - p.x) / 80)) + Math.PI; if (d.y > p.y) o.stride = 0; }
     if (d.mode === 'windup') o = { stride: 1.5, arms: 0 };

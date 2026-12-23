@@ -10,6 +10,7 @@ export function checkLevels(from, to) {
       const level = makeLevel(n);
       assert.ok(solve(level, { margin: 1 }), `level ${n}`);
       for (const d of level.defs) assert.ok(d.y < H - ZONE - 40, `level ${n} crowds the start`);
+      assert.ok(level.defs.every((d) => d.speed > 0), `level ${n} has someone standing still`);
       if (n % 10 === 0) assert.deepEqual(makeLevel(n), level);
     }
   });

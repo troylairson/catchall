@@ -11,8 +11,8 @@ test('an empty field is a touchdown', () => {
   assert.equal(run(newPlay({ defs: [] }), 0, -1, 10).result, 'touchdown');
 });
 
-test('running into a stationary defender is a tackle', () => {
-  const s = run(newPlay({ defs: [{ kind: 'post', x: START.x, y: 300 }] }), 0, -1, 10);
+test('running into a defender is a tackle', () => {
+  const s = run(newPlay({ defs: [{ kind: 'shadow', speed: 0, x: START.x, y: 300 }] }), 0, -1, 10);
   assert.equal(s.result, 'tackle');
   assert.equal(s.tackler, 0);
 });
@@ -33,8 +33,22 @@ test('sliders stay between their marks', () => {
   }
 });
 
+test('every kind of defender comes toward you when you are in front of him', () => {
+  const kinds = [
+    { kind: 'slider', a: 20, b: 340, speed: 60, chase: 40, phase: 200 },
+    { kind: 'shadow', x: 220, speed: 50 },
+    { kind: 'lunger', x: 220, speed: 34 },
+  ];
+  for (const d of kinds) {
+    const s = newPlay({ defs: [{ ...d, y: START.y - 95 }] });
+    s.player.x = 100;
+    run(s, 0, 0, 1);
+    assert.ok(s.defs[0].x < 195, d.kind);
+  }
+});
+
 test('a lunger goes where you were, then is harmless on the turf', () => {
-  const s = newPlay({ defs: [{ kind: 'lunger', x: 180, y: START.y - 116 }] });
+  const s = newPlay({ defs: [{ kind: 'lunger', speed: 34, x: 180, y: START.y - 116 }] });
   run(s, 0, -1, 0.4);
   while (!s.result && s.defs[0].mode !== 'dive') run(s, 1, 0, 1 / 120);
   run(s, 1, 0, 0.6);
@@ -54,6 +68,6 @@ test('spots read like football', () => {
 
 test('the solver says no when there is no way through', () => {
   const defs = [];
-  for (let x = 10; x < W; x += 20) defs.push({ kind: 'post', x, y: 300 });
+  for (let x = 10; x < W; x += 20) defs.push({ kind: 'shadow', speed: 0, x, y: 300 });
   assert.equal(solve({ defs }), null);
 });

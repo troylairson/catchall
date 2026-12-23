@@ -9,19 +9,20 @@ export const YARD = (H - ZONE * 2) / 100;
 export const DOWNS = 4;
 
 export const PLAYER_R = 9;
-export const PLAYER_SPEED = 130;
+export const PLAYER_SPEED = 155;
 export const START = { x: W / 2, y: H - ZONE / 2 };
 
 // Collision radius of each kind of defender.
-export const RADIUS = { post: 13, slider: 11, shadow: 11, lunger: 11 };
+export const RADIUS = { slider: 11, shadow: 11, lunger: 11 };
 
 export const LUNGE = { range: 78, windup: 0.32, speed: 230, reach: 88, down: 1.5 };
-const SHADOW_SIGHT = 150;
+// How far ahead of him each kind picks you up, measured down the field.
+const SIGHT = { slider: 105, shadow: 150, lunger: 150 };
 const EDGE = 14;
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
-/** Where a slider is at time t: back and forth between a and b at constant speed. */
+/** Where a slider's patrol puts him at time t: back and forth between a and b at constant speed. */
 export function sliderX(d, t) {
   const span = d.b - d.a;
   const p = (((d.phase + t * d.speed) % (span * 2)) + span * 2) % (span * 2);
@@ -41,6 +42,7 @@ export function newPlay(level, t = 0) {
     defs: level.defs.map((d) => ({
       ...d,
       x: d.kind === 'slider' ? sliderX(d, t) : d.x,
+      dir: d.kind === 'slider' ? sliderDir(d, t) : 0,
       homeX: d.x,
       mode: 'idle',
       timer: 0,
@@ -50,17 +52,29 @@ export function newPlay(level, t = 0) {
   };
 }
 
-function stepDefender(d, p, t, dt) {
+/** Slide toward x at a given speed, staying in his own part of the field. */
+function slideTo(d, x, speed, dt) {
+  const move = speed * dt;
+  d.x = clamp(d.x + clamp(x - d.x, -move, move), d.a ?? 20, d.b ?? W - 20);
+}
+
+function stepDefender(d, p, dt) {
+  // Everyone mirrors you left and right, but only while you're in front of him.
+  const ahead = p.y - d.y;
+  const sees = ahead > -8 && ahead < SIGHT[d.kind];
   if (d.kind === 'slider') {
-    d.x = sliderX(d, t);
+    if (sees) {
+      slideTo(d, p.x, d.chase, dt);
+    } else {
+      d.x += d.dir * d.speed * dt;
+      if (d.x >= d.b) { d.x = d.b; d.dir = -1; }
+      if (d.x <= d.a) { d.x = d.a; d.dir = 1; }
+    }
   } else if (d.kind === 'shadow') {
-    // Mirrors your left-right position, but only while you're in front of him.
-    const ahead = p.y - d.y;
-    const target = ahead > -8 && ahead < SHADOW_SIGHT ? p.x : ahead > 0 ? d.homeX : d.x;
-    const move = d.speed * dt;
-    d.x = clamp(d.x + clamp(target - d.x, -move, move), 20, W - 20);
+    slideTo(d, sees ? p.x : ahead > 0 ? d.homeX : d.x, d.speed, dt);
   } else if (d.kind === 'lunger') {
     if (d.mode === 'idle') {
+      if (sees) slideTo(d, p.x, d.speed, dt);
       if (Math.hypot(p.x - d.x, p.y - d.y) < LUNGE.range) {
         d.mode = 'windup';
         d.timer = LUNGE.windup;
@@ -102,7 +116,7 @@ export function step(s, dx, dy, dt, margin = 0) {
   }
   for (let i = 0; i < s.defs.length; i++) {
     const d = s.defs[i];
-    stepDefender(d, p, s.t, dt);
+    stepDefender(d, p, dt);
     if (d.mode === 'down') continue; // on the turf: run right past him
     const r = RADIUS[d.kind] + PLAYER_R + margin;
     if ((p.x - d.x) ** 2 + (p.y - d.y) ** 2 < r * r) {

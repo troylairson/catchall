@@ -1,6 +1,6 @@
 // Offline support: try the network first so updates show up right away,
 // and fall back to the cached copy when offline.
-const CACHE = 'paydirt-v2';
+const CACHE = 'paydirt-v3';
 const SHELL = [
   './', 'index.html', 'style.css', 'manifest.webmanifest',
   'src/main.js', 'src/engine.js', 'src/levels.js', 'src/draw.js', 'src/audio.js',
