@@ -1,0 +1,9 @@
+{
+  "name": "learn-to-sign",
+  "private": true,
+  "version": "1.3.0",
+  "description": "ASL basics: a web page and a Google TV app.",
+  "scripts": {
+    "test": "node --test"
+  }
+}
