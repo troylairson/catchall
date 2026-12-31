@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learn to sign</title>
+<meta name="claude:search" content="A daily beginner course in American Sign Language (ASL) that opens on today's lesson. An animated signer shows 135 signs, with a word-after-word player, flashcards, alphabet and number learners with quizzes, fingerspelling with drawn hands a dictionary lookup that can draft new animated signs, and a rehearsal for a first conversation on January 2, then new lessons and daily review afterwards. Bright yellow and plum look. Also: sign language flashcards, ASL study plan, language learning app.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d0d27);--ink:light-dark(#2b1238,#f8eefc);--soft:light-dark(#6a5474,#c9b4d3);--field:light-dark(#ffc62e,#4a2160);--fink:light-dark(#2b1238,#fff);--tint:light-dark(#fff1c4,#331845);--line:light-dark(#dccfe2,#553468);--hot:light-dark(#c4164a,#ff86a8);--btn:light-dark(#2b1238,#ffc62e);--btnk:light-dark(#fff,#2b1238)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+.band{padding:28px max(5vw,16px)}.in{max-width:1080px;margin:auto}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(34px,6vw,52px);line-height:1.05}h2{font-size:clamp(24px,4vw,32px);line-height:1.15}h3{font-size:18px}
+p{max-width:66ch}.soft{color:var(--soft)}a{color:var(--hot);font-weight:500}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 18px;border-radius:22px;border:2px solid var(--btn);background:none;cursor:pointer;font-weight:500}
+button.go,button[aria-pressed=true]{background:var(--btn);color:var(--btnk)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+input,select{min-height:44px;width:100%;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--field);color:var(--fink);padding-bottom:0!important;overflow:hidden}
+.top{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;align-items:end}
+.top p{margin-top:14px;font-size:17px}.top>div{padding-bottom:26px}.top svg{display:block;width:100%;max-height:300px}
+#lefty{margin-top:14px}#lefty,.sw{padding:6px 16px 6px 8px;border-color:currentColor;display:inline-flex;align-items:center;gap:10px}#lefty i,.sw i{width:46px;height:26px;border-radius:13px;border:2px solid currentColor;position:relative;flex:none}#lefty i::after,.sw i::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:8px;background:currentColor;transition:left .15s}#lefty[aria-checked=true] i{background:var(--fink)}#lefty[aria-checked=true] i::after{left:23px;background:var(--field)}.sw[aria-checked=true] i{background:var(--ink)}.sw[aria-checked=true] i::after{left:23px;background:var(--bg)}
+.left .sg,.left .poses canvas,.left .hand,.left header svg{transform:scaleX(-1)}
+.days{display:flex;overflow-x:auto;scroll-snap-type:x proximity;position:relative;background:var(--btn);color:var(--btnk)}
+.days button{flex:1 0 72px;white-space:nowrap;scroll-snap-align:center;border:0;border-radius:0;padding:10px 2px;color:inherit;line-height:1.2;font-size:14px;min-height:60px}
+.days b{display:block;font-size:20px}.days button[aria-pressed=true]{background:var(--hot);color:light-dark(#fff,#2b1238)}
+.days button:focus-visible{outline-offset:-4px;outline-color:currentColor}
+@media(max-width:560px){.days b{font-size:17px}.top p{font-size:16px}}
+</style>
+<header class="band"><div class="in top"><div><h1>Learn to sign</h1><p id="count"></p><button id="lefty" role="switch" aria-checked="false"><i></i>Left-handed</button></div>
+<svg viewBox="0 0 240 270" role="img" aria-label="A hand making the ASL sign for I love you: thumb, index finger and little finger up">
+<g fill="#a8623c"><rect x="80" y="205" width="90" height="80" rx="20"/><rect x="66" y="18" width="33" height="150" rx="16.5"/><rect x="152" y="52" width="29" height="120" rx="14.5"/><rect x="66" y="112" width="115" height="118" rx="38"/><path d="M94 200Q66 184 34 136" fill="none" stroke="#a8623c" stroke-width="33" stroke-linecap="round"/></g>
+<g fill="#c17a4d"><rect x="97" y="100" width="29" height="66" rx="14.5"/><rect x="126" y="104" width="28" height="62" rx="14"/></g>
+<g fill="none" stroke="#7c4326" stroke-width="3" stroke-linecap="round"><path d="M126 116v36M97 118v34M154 120v32M86 186q30 20 70 2"/></g>
+<g fill="#e9b08a"><rect x="74" y="24" width="17" height="21" rx="8"/><rect x="159" y="58" width="15" height="18" rx="7"/></g></svg></div></header>
+<nav class="days" id="days" aria-label="Days"></nav>
+
+<style>.tabs{border-bottom:2px solid var(--line);padding-block:14px}.tabs button{border-color:transparent}
+@media(max-width:560px){.tabs .row{gap:0;justify-content:space-between}.tabs button{padding:8px 7px;font-size:13.5px}}</style>
+<div class="band tabs"><div class="in row" id="tabs"></div></div>
+
+<style>
+#learn .hd{display:grid;gap:8px;margin-bottom:22px}
+.sg{display:block;width:100%;aspect-ratio:1;max-width:360px;margin:auto}.signs .sg{max-width:340px;margin:0}
+.poses{display:flex;gap:8px;width:100%;max-width:440px}.poses figure{margin:0;flex:1 1 0;max-width:130px;text-align:center;font-weight:700;border:2px solid var(--line);border-radius:12px;padding:2px 2px 4px}.poses canvas{display:block;width:100%;aspect-ratio:1}#rcard .poses,#card .poses{justify-content:center}
+.watch{display:inline-block;justify-self:start;padding:10px 18px;border-radius:22px;border:2px solid var(--hot);text-decoration:none;margin-top:4px}.card .watch{justify-self:center}
+.key{margin-top:4px}.key b{padding:1px 8px;border-radius:8px;color:#241000;background:#f58a1f}
+#rcard{padding-block:20px;gap:8px}#rcard .sg{max-width:400px}.hid{visibility:hidden}
+.signs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:0 36px}
+.signs article{border-top:2px solid var(--line);padding:14px 0 18px;display:grid;gap:4px;align-content:start}
+.signs h3{font-size:22px;display:flex;justify-content:space-between;gap:8px}.signs .ok{font-size:14px;color:var(--hot);font-weight:500}
+.say{background:var(--tint);padding:20px;border-radius:14px;margin-top:22px;display:grid;gap:12px}
+.say div{display:grid}.say b{font-size:19px}
+</style>
+<main class="band"><div class="in">
+<section id="learn"></section>
+
+<style>
+.card{background:var(--tint);border-radius:18px;padding:clamp(22px,5vw,48px);min-height:300px;display:grid;align-content:center;justify-items:center;text-align:center;gap:14px;margin:18px 0}
+.card .big{font-size:clamp(34px,8vw,64px);font-weight:700;line-height:1.05;overflow-wrap:anywhere}.card .mid{font-size:20px;max-width:32em}
+.opts{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));margin-top:16px}label{font-weight:500;display:grid;gap:4px}
+</style>
+<section id="run" hidden><h2>Word after word</h2>
+<p style="margin-top:8px">Press Play and copy the signer, word after word. To test yourself, set the signer to appear after a moment.</p>
+<p class="key"><b>Orange</b> is your writing hand, <b style="background:#7db6f0">blue</b> is the other. Arrows show the way to move.</p>
+<div class="row" style="justify-content:center;margin-top:16px"><button id="rback">Back</button><button class="go" id="rplay">Play</button><button id="rnext">Next</button></div>
+<div class="card" id="rcard"></div>
+<div class="opts"><label>Which words<select id="rpool"><option value="sofar">This day and all before it</option><option value="day">This day only</option><option value="mine">Words I added</option></select></label>
+<label>Time per word<select id="rpace"><option value="10">10 seconds</option><option value="7" selected>7 seconds</option><option value="5">5 seconds</option><option value="3">3 seconds</option></select></label>
+<label>Order<select id="rorder"><option value="mix">Shuffled</option><option value="day">Day by day</option></select></label>
+<label>Show the signer<select id="rhow"><option value="now">Straight away</option><option value="late">After a moment</option><option value="no">Don't show it</option></select></label>
+<label>Signer speed<select id="rspd"><option value="1">Normal</option><option value="0.55">Slow</option></select></label></div></section>
+
+<section id="cards" hidden><h2>Flashcards</h2>
+<div class="opts"><label>Which signs<select id="pool"><option value="day">This day only</option><option value="sofar" selected>Every day so far</option><option value="miss">Ones I haven't got yet</option><option value="mine">Words I added</option></select></label>
+<label>How to practise<select id="mode"><option value="do">See the word, make the sign</option><option value="read">See the movement, name the word</option></select></label></div>
+<div class="card" id="card" aria-live="polite"></div></section>
+
+<style>.hand{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block}.hand .f{fill:var(--tint)}.hand .m{stroke:var(--hot);stroke-width:2.4}.hand .h{fill:var(--hot);stroke:none}
+#scard{padding-block:22px}#scard .hand{height:clamp(220px,42vw,300px);max-width:100%}
+.strip{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.strip button{border:2px solid transparent;border-radius:12px;padding:4px;display:grid;justify-items:center;width:56px}#scard .strip .hand{height:56px;max-width:52px}.strip button[aria-pressed=true]{background:none;color:inherit;border-color:var(--hot)}
+.draft{background:light-dark(#ffe1ea,#54163a);border-radius:12px;padding:10px 14px;font-size:15px;text-align:left}
+#ssign article{border:2px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px;display:grid;gap:10px;justify-items:center;text-align:center}#ssign h3{font-size:24px}.fb{width:100%;max-width:440px;text-align:left}.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 16px;align-items:start;margin-top:10px}#ssign .opp{background:var(--tint)}#ssign small{display:block;font-size:15px;color:var(--hot)}#ssign .sg{max-width:360px}#ssign .poses{justify-content:center}#ssign .watch{justify-self:center}#ssign>p{margin-bottom:16px}
+.abc{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:12px;margin-top:22px}.abc div{background:var(--tint);border-radius:14px;padding:12px;display:grid;gap:6px;align-content:start}.abc .hand{height:130px;width:100%}.abc b{font-size:26px;line-height:1;color:var(--hot)}.abc span{font-size:14px;line-height:1.4}</style>
+<section id="spell" hidden><h2>Fingerspelling</h2>
+<p style="margin-top:8px">Type any word or number to see how to spell it. You'll also get the sign for it, its opposite if it has one, or if it isn't in this app, Claude looks it up and draws it. In real conversations, sign the word when you can, and spell names, places and words you don't have a sign for. Hold your hand still by your shoulder, palm out, and go smooth rather than fast. Slide sideways slightly for double letters.</p>
+<div class="opts"><label>Word or number<input id="word" maxlength="40" autocomplete="off"></label><label>Pace<select id="pace"><option value="2200">Slow</option><option value="1300">Medium</option><option value="750">Quick</option></select></label></div>
+<div class="row" style="margin-top:14px"><button class="go" id="play">Start</button><button id="rand">Give me a word</button><button id="auto" class="sw" role="switch" aria-checked="true"><i></i>Draw missing words by itself</button></div>
+<div class="card" id="scard"></div>
+<div id="ssign" aria-live="polite"></div>
+<p class="soft" style="margin-top:12px">Pictures show your hand the way the other person sees it. Left-handed? Turn on the switch at the top of the page.</p>
+<div class="row" style="margin-top:14px"><button id="toabc">Learn the alphabet step by step</button></div>
+<h3 style="margin-top:30px">Every letter</h3>
+<p>Palm faces out unless the picture shows otherwise. <a href="https://www.lifeprint.com/asl101/fingerspelling/abc.htm" target="_blank" rel="noopener">Compare with ASL University's photos</a> if one is hard to read.</p>
+<div class="abc" id="abc"></div></section>
+
+<style>.turn{border-top:2px solid var(--line);padding:18px 0;display:grid;gap:8px}.turn b{font-size:21px}.me{background:var(--tint);border-radius:14px;padding:14px 16px;display:grid;gap:4px}</style>
+<style>
+.map{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:6px;margin-top:18px}.map button{padding:0;min-height:44px;border-radius:10px;border-color:var(--line);display:grid;align-content:center;line-height:1.1}.map i{display:block;height:4px;border-radius:2px;margin:3px 5px 0;background:linear-gradient(90deg,var(--hot) var(--p),var(--line) 0)}.map .got{background:var(--field);color:var(--fink);border-color:var(--field)}.map [aria-current=true]{border-color:var(--hot)}
+@media(max-width:560px){.map{grid-template-columns:repeat(7,minmax(0,1fr))}}
+#acard{padding-block:22px;align-content:start}#acard>.hand{height:clamp(200px,40vw,270px);max-width:100%}
+.pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:100%;max-width:460px}.pick button{border-radius:14px;font-size:26px;font-weight:700;min-height:64px;padding:8px;background:var(--bg)}.pick .hand{height:96px;width:100%}.pick .yes{background:#1f8a4c;border-color:#1f8a4c;color:#fff}.pick .yes .f{fill:#1f8a4c}.pick .bad{border-color:var(--hot);opacity:.6}
+</style>
+<section id="abcs" hidden><h2>Learn the alphabet</h2><p style="margin-top:8px" id="asum"></p>
+<div class="row" style="margin-top:14px" id="amode"><button data-m="study">Study</button><button data-m="name">Name the hand</button><button data-m="find">Find the hand</button></div>
+<div class="card" id="acard" aria-live="polite"></div>
+<div class="opts"><label>Letters<select id="aset"><option value="ABCDE">A to E</option><option value="FGHIJ">F to J</option><option value="KLMNO">K to O</option><option value="PQRST">P to T</option><option value="UVWXYZ">U to Z</option><option value="AEMNST">Look-alikes: A E M N S T</option><option value="GHPQ">Sideways and down: G H P Q</option><option value="DKRUVW">Fingers up: D K R U V W</option><option value="ABCDEFGHIJKLMNOPQRSTUVWXYZ">The whole alphabet</option></select></label></div>
+<div class="map" id="amap"></div></section>
+
+<section id="nums" hidden><h2>Numbers</h2><p style="margin-top:8px" id="nsum"></p>
+<div class="row" style="margin-top:14px" id="nmode"><button data-m="study">Study</button><button data-m="name">Name the number</button><button data-m="make">Make the number</button></div>
+<div class="card" id="ncard" aria-live="polite"></div>
+<div class="opts"><label>Which numbers<select id="nset"><option value="0">1 to 5</option><option value="1">6 to 10</option><option value="2">11 to 15</option><option value="3">16 to 20</option><option value="4">21 to 30</option><option value="5">Tens to 100</option><option value="6">Everything so far</option></select></label><label>Show me any number, 0 to 999<input id="nany" inputmode="numeric" maxlength="3" autocomplete="off"></label></div>
+<div class="map" id="nmap"></div>
+<div class="say"><h3>Using numbers in a conversation</h3><p><b>Counting things:</b> for 1 to 5, your palm faces you. "Two kids" is palm in.</p><p><b>Phone numbers and addresses:</b> turn every digit so your palm faces out, and sign them one at a time.</p><p><b>Your age:</b> touch your index finger to your chin, then sign the number.</p></div></section>
+
+<section id="talk" hidden><h2>Your first conversation</h2>
+<p style="margin-top:8px">Fill in your details, then go line by line. Watch the question, sign your answer, then check it. Capitals are the signs in order. A word s-p-e-l-l-e-d like this is fingerspelled.</p>
+<div class="opts"><label>Your first name<input id="name" autocomplete="off" maxlength="30"></label><label>Your city<input id="city" autocomplete="off" maxlength="30"></label><label>Where you work<input id="job" autocomplete="off" maxlength="30"></label><label>How many children<select id="kids"><option value="0">None</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label></div>
+<div class="row" style="margin:18px 0"><button id="hideall">Hide all answers</button><button id="showall">Show all answers</button></div>
+<div id="turns"></div></section>
+</div></main>
+
+<style>footer{background:var(--field);color:var(--fink)}footer .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:26px}footer h2{grid-column:1/-1}footer a{color:inherit}</style>
+<footer class="band"><div class="in"><h2>Four things that carry a beginner</h2>
+<div><h3>Your face is grammar</h3><p>Eyebrows up for yes or no questions. Eyebrows down for who, what, where, why and how.</p></div>
+<div><h3>Look at the face, not the hands</h3><p>Keep eye contact while someone signs. You'll catch the hands around the edge. Looking away is like covering your ears.</p></div>
+<div><h3>One hand leads</h3><p>Use your writing hand as the main hand every time. The other hand supports or mirrors it.</p></div>
+<div><h3>Being lost is fine</h3><p>Sign AGAIN, SLOW. Or spell the word and sign HOW SIGN? Those two will rescue most conversations.</p></div>
+<p style="grid-column:1/-1">Videos are from <a href="https://www.lifeprint.com/asl101/lessons/lessons.htm" target="_blank" rel="noopener">ASL University</a>, the free course by Dr. Bill Vicars, a Deaf professor of ASL. The animated signer is a simplified drawing made for this page. If it differs from the video, the video is right. Signs also vary by region. Letter drawings are adapted from work by Syauqy Nurul Aziz and Antonio Mudarra Machuca (BSD license).</p></div></footer>
+
+<script src="hands.js"></script>
+<script src="signs.js"></script>
+<script>{
+const $=i=>document.getElementById(i),B='https://www.lifeprint.com/asl101/pages-signs/',
+esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),
+WT='Watch a real person sign it',vid=(u,t,c='')=>`<a class="${c}" href="${u.startsWith('num/usd')?B+'d/dollar.htm':u.startsWith('num/')?nurl(+u.slice(4)):u.startsWith('x/')?'https://www.signasl.org/sign/'+u.slice(2):B+(u=='y/you'?'i/ix':u=='n/not'?'n/negation':u)+'.htm'}" target="_blank" rel="noopener">${t||'Watch the sign'}</a>`;
+// day: title, goal, signs [word, video, how], sentences [gloss, English, video]
+const D=[
+['Say who you are','Learn to spell your own name tonight. It is the one word nobody else can teach you.',[
+['Hey / hi','h/hey','A small, friendly wave to get someone\'s attention and greet them.'],
+['I / me','i/ix','Point to the middle of your own chest.'],
+['You','y/you','Point at the other person. Pointing is not rude in ASL.'],
+['My','m/my','Flat hand, palm on your chest.'],
+['Your','y/your','Flat hand, palm facing the other person, pushed slightly toward them.'],
+['Name','n/name','Index and middle fingers together on both hands. Tap one pair across the other twice, making an X.'],
+['What','w/what','Both palms up, a small shake side to side, eyebrows down.'],
+['Yes','y/yes','Make a fist and nod it at the wrist, like a nodding head.'],
+['No','n/no','Snap your index and middle fingers down to your thumb.'],
+['Thank you','t/thankyou','Fingertips of a flat hand at your chin, then move it out toward the person.']],
+[['HEY, YOU NAME?','Hi, what\'s your name?','02/hey-what-name-you'],['YOU NAME?','What is your name?','01/you-name']]],
+['Meet someone, and get unstuck','Today\'s signs include your rescue kit. Know AGAIN, SLOW and UNDERSTAND cold.',[
+['Nice','n/nice','Slide one flat palm along the other upturned palm, once, from the heel to the fingertips.'],
+['Meet','m/meet','Both index fingers point up, facing each other. Your other hand stays still while your main hand moves in to meet it.'],
+['Again','a/again','Bent hand starts palm up, then flips over so the fingertips land in your other palm.'],
+['Slow','s/slow','Draw one hand slowly up the back of the other, from fingers toward wrist.'],
+['Understand','u/understand','Fist near your temple, then flick the index finger up. Shake your head as you do it for don\'t understand.'],
+['Sign (to sign)','s/sign','Both index fingers out, circling backward toward you, one after the other.'],
+['Learn','l/learn','Pick something up off your open palm and bring it to your forehead, fingers closing together.'],
+['How','h/how','Curve both hands and touch the knuckles together, palms down, like two arches. Keep the knuckles touching and roll both hands forward until the palms face up.'],
+['Spell','s/spell','Palm down, wiggle your fingers while the hand moves sideways.']],
+[['NICE MEET YOU','Nice to meet you.','01/nice-to-meet-you'],['AGAIN, YOU NAME?','What\'s your name again?','01/again-name-you'],['T-H-A-N-K-S, HOW SIGN?','How do you sign thanks?','01/how-sign-thanks']]],
+['Who, where, why','Question words need lowered eyebrows. Practise in a mirror so you can see your face.',[
+['Deaf','d/deaf','Index finger touches near your ear, then near your mouth.'],
+['Hearing','h/hearing','Index finger sideways in front of your lips, rolling forward in small circles.'],
+['Student','s/student','Sign LEARN, then bring both flat hands down in front of you, for a person.'],
+['Teacher','t/teacher','Pinched fingertips near your forehead, not touching it. Move both hands forward once, then bring both flat hands down for a person.'],
+['Who','w/who','Thumb on your chin, index finger pointing out and bending a couple of times.'],
+['Where','w/where','Index finger up, wagged side to side.'],
+['Why','w/why','Fingers at your forehead, then pull away with the middle fingers wiggling or folding in.'],
+['Please','p/please','Flat hand rubs a circle on your chest.'],
+['Sorry','s/sorry','Fist rubs a circle on your chest.']],
+[['DEAF YOU?','Are you Deaf?','01/deaf-you'],['YOU LEARN SIGN, WHY?','Why are you learning sign?','01/you-learn-sign-why'],['YOUR TEACHER, WHO?','Who is your teacher?','01/your-teacher-who']]],
+['Where you live and work','Practise spelling your city and your workplace until they flow.',[
+['Live','l/live','Both hands with thumbs up slide up the front of your body.'],
+['City','c/city','Fingertips touch like a roof. Tap a few times, shifting sideways, for many roofs.'],
+['From','f/from','Hooked index finger starts at the other upright index finger and pulls back toward you.'],
+['Work','w/work','Two fists, palms down. Tap one wrist on top of the other twice.'],
+['School','s/school','Clap twice, top palm facing down on the lower palm.'],
+['House','h/house','Outline a roof and then two walls with flat hands.'],
+['Here','h/here','Both palms up, small circles in front of you.'],
+['Big','b/big','Hands start close and move wide apart.'],
+['Small','s/small','Two flat palms facing each other, moving a little closer together.']],
+[['YOU LIVE WHERE?','Where do you live?','02/you-live-where'],['FROM WHERE YOU?','Where are you from?','03/you-from-where'],['YOU WORK WHERE?','Where do you work?','02/you-work-where'],['YOUR HOUSE BIG?','Is your house big?','03/your-house-big']]],
+['Family and numbers','Signs for men tend to sit at the forehead, signs for women at the chin. For 1 to 5, palm faces you. Three is thumb, index and middle.',[
+['Family','f/family','Two F hands touch at the thumbs, then circle outward until the little fingers meet.'],
+['Mom','m/mom','Open hand, thumb taps your chin.'],
+['Dad','d/dad','Open hand, thumb taps your forehead.'],
+['Brother','b/brother','Thumb starts at the forehead, then the hand comes down to land on the other one. Both index fingers point forward.'],
+['Sister','s/sister','The same as BROTHER, but it starts at the jaw.'],
+['Child','c/child','Pat the air at a child\'s head height. Move sideways and pat again for children.'],
+['Have','h/have','Fingertips of both bent hands touch your chest.'],
+['How many','h/how-many','Closed hands, palms up, spring open as they lift.'],
+['Married','m/marriage','Bring your two hands together into a clasp.'],
+['Friend','f/friend','Hook your index fingers together, then swap which is on top and hook again.']],
+[['CHILDREN YOU?','Do you have children?','02/children-you'],['SISTER YOU HOW-MANY?','How many sisters do you have?','02/sister-you-how-many'],['MARRIED YOU?','Are you married?','02/you-married-q']]],
+['Likes and wants','Opinions are what turn questions into a conversation. Let your face show them.',[
+['Like','l/like','Open hand near your chest. Move it forward as your thumb and middle finger close together.'],
+['Don\'t like','d/dont-like','Start like LIKE, then twist the hand and flick it open and away.'],
+['Want','w/want','Open hands, palms up, fingers curl as you pull them toward you.'],
+['Don\'t want','d/dont-want','Start like WANT, then turn your palms down and away, as if dropping it. Shake your head.'],
+['Need','n/need','Hooked index finger, bend down at the wrist.'],
+['Not','n/not','Thumb tip under your chin, then move it forward. Shake your head.'],
+['Good','g/good','Flat hand from your chin, down into your other palm.'],
+['Bad','b/bad','Flat hand from your chin, then turn it over so the palm faces down.'],
+['Favorite','f/favorite','Middle finger taps your chin twice.'],
+['Love','l/love','Cross both fists over your chest.'],
+['More','m/more','Pinched fingertips of both hands tap together.']],
+[['YOU LIKE LEARN SIGN?','Do you like learning sign?','01/you-like-learn-sign'],['YOU LIKE YOUR WORK?','Do you like your work?','03/you-like-your-work'],['YOU THINK I SIGN GOOD?','Do you think I sign well?','03/you-think-i-sign-good']]],
+['How you feel, what you need','The last new signs. After this, everything is practice.',[
+['Feel','f/feel','Middle finger brushes up the centre of your chest.'],
+['Fine','f/fine','Open hand, thumb taps your chest.'],
+['Happy','h/happy','Flat hand brushes up your chest a couple of times.'],
+['Sad','s/sad','Open hands drop down in front of your face. Look sad.'],
+['So-so','s/so-so','Palm down, rock the hand side to side.'],
+['Hungry','h/hungry','C-shaped hand moves down your chest once.'],
+['Help','h/help','Thumbs-up fist rests on your flat palm. Lift both together.'],
+['Bathroom','b/bathroom','Fist with your thumb tucked between index and middle fingers. Shake it.'],
+['Think','t/think','Index finger touches the side of your forehead.'],
+['Know','k/know','Fingertips of a bent hand tap the side of your forehead.'],
+['Don\'t know','d/dont-know','Start like KNOW, then twist the hand out and away from your head. Shake your head.']],
+[['YOU NEED BATHROOM?','Do you need the bathroom?','03/you-need-bathroom'],['F-I-N-E, HOW SIGN?','How do you sign fine?','03/fine-how-sign']]],
+['Rehearsal','No new signs. Run the Talk tab three times: answers showing, answers hidden, then with someone at home reading the questions. Then drill the cards you haven\'t got yet.',[],[]],
+['Have the conversation','Warm up with one pass of the cards, then go. Aim for five minutes, take your time, and use AGAIN and SLOW as often as you like.',[],[]],
+['More of the family','You had your conversation. Now give yourself more to talk about.',[
+['Husband','h/husband','Curved hand at the forehead, then bring it down to clasp your other hand.'],
+['Wife','w/wife','The same as HUSBAND, but it starts at the chin.'],
+['Son','s/son','Flat hand at the forehead, then lay that arm on the other as if holding a baby.'],
+['Daughter','d/daughter','Thumb at the jaw, then lay that arm on the other as if holding a baby.'],
+['Baby','b/baby','Cradle a baby in both arms and rock it.']],
+[['YOUR WIFE NAME?','What is your wife\'s name?','02/your-wife-what-name']]],
+['People','Forehead for men, chin for women, again and again. Once you see it, these come free.',[
+['Boy','b/boy','Pinch the brim of a cap at your forehead, twice.'],
+['Girl','g/girl','Thumb strokes along your jaw toward the chin.'],
+['Man','m/man','Open hand, thumb at the forehead, then down to the chest.'],
+['Woman','w/woman','Open hand, thumb at the chin, then down to the chest.'],
+['Grandma','g/grandma','Start like MOM, then move forward in two small bounces.'],
+['Grandpa','g/grandpa','Start like DAD, then move forward in two small bounces.']],
+[['YOUR GRANDMA NAME?','What is your grandma\'s name?','02/your-grandma-what-name']]],
+['Days, weeks, years','Time comes first in an ASL sentence: when, then who, then what.',[
+['Day','d/day','One arm is the horizon. The other index finger is the sun, sinking down onto it.'],
+['Night','n/night','Bent hand dips over the edge of your other wrist, like the sun setting.'],
+['Week','w/week','Index finger slides across your open palm, from heel to fingertips.'],
+['Month','m/month','One index finger slides down the other upright index finger.'],
+['Year','y/year','One fist circles the other and comes to rest on top.']],
+[['NIGHT, I LEARN SIGN','At night I learn sign.']]],
+['Before and after','The future is in front of you and the past is behind you.',[
+['Will (future)','f/future','Flat hand beside your face moves forward.'],
+['Before (past)','p/past','Flat hand waves back over your shoulder.'],
+['Finish','f/finish','Open hands, palms toward you, flip outward.'],
+['When','w/when','One index finger stays still, pointing up. The other circles its tip once, clockwise, then lands on it.'],
+['Go','g/go','Both index fingers tip forward, pointing away.'],
+['Come','c/come','Both index fingers point out, then swing back toward you.']],
+[['YOU GO SCHOOL YOU?','Do you go to school?','03/you-go-school-you-1'],['YOU FINISH WORK, WHEN?','When do you finish work?']]],
+['Food and drink','Practise these at the table tonight.',[
+['Water','w/water','Three fingers up like a W, index finger taps your chin.'],
+['Milk','m/milk','Squeeze your fist open and closed.'],
+['Drink','d/drink','Tip a cup to your mouth.'],
+['Apple','a/apple','Hooked index knuckle twists against your cheek.'],
+['Cookie','c/cookie','Curved fingers twist on your palm like a cookie cutter.']],
+[['YOU WANT WATER?','Do you want water?']]],
+['At the table','More words for the kitchen.',[
+['Cheese','c/cheese','Heels of both hands together, twisting.'],
+['Hamburger','h/hamburger','Shape a patty, then swap your hands and shape it again.'],
+['Cup','c/cup','Curved hand sits on your flat palm, like a cup on a table.'],
+['Candy','c/candy','Index fingertip twists on your cheek.'],
+['Egg','e/egg','Tap two fingers on two fingers, then break them apart and down.']],
+[['YOU WANT MORE CHEESE?','Do you want more cheese?']]],
+['Catch-up Saturday','No new signs. Play everything so far and tidy up the ones that slip.',[],[]],
+['Around the house','Name things as you pass them.',[
+['Home','h/home','Pinched fingers touch near your mouth, then your cheek near the ear.'],
+['Car / drive','c/cardrive','Hold a steering wheel and turn it.'],
+['Store','s/store','Both hands pinched and pointing down, swing outward twice.'],
+['Sleep','s/sleep','Open hand passes down your face and closes.'],
+['Bed','b/bed','Rest your cheek on your flat hand.'],
+['With','w/with','Two fists come together, thumbs up top.']],
+[['I GO STORE','I\'m going to the store.']]],
+['Everyday things','Good ones to use with kids.',[
+['Wash','w/wash','One fist rubs on the other.'],
+['Brush teeth','b/brushteeth','Index finger brushes side to side in front of your teeth.'],
+['Stop','s/stop','Edge of one hand chops down on the other palm.'],
+['Hurt','h/hurt','Index fingers jab toward each other. Do it near where it hurts.'],
+['Cry','c/cry','Index fingers trace tears down your cheeks.'],
+['Angry','a/angry','Open hand at your face pulls away as the fingers curl. Look angry.']],
+[['YOU HURT WHERE?','Where does it hurt?']]],
+['Colors','Several of these are just a letter, shaken.',[
+['Blue','b/blue','Letter B, twisted back and forth.'],
+['Green','g/green','Letter G, twisted back and forth.'],
+['Yellow','y/yellow','Letter Y, twisted back and forth.'],
+['Red','r/red','Index finger brushes down from your lips.'],
+['Brown','b/brown','Letter B slides down your cheek.'],
+['Orange','o/orange','Squeeze a fist at your chin, as if juicing an orange.']],
+[['YOUR HOUSE BROWN?','Is your house brown?']]],
+['Animals','Fun ones. Ask someone at home to guess.',[
+['Cat','c/cat','Start near your cheek with your thumb and index finger open. Pinch a whisker as you slide out to the side, twice.'],
+['Dog','d/dog','Snap your fingers twice, using your middle finger and thumb, as if calling a dog. Some people pat the side of their leg instead, or pat and then snap.'],
+['Bird','b/bird','Index finger and thumb open and close at your mouth like a beak.'],
+['Horse','h/horse','Thumb at your temple, two fingers flap like an ear.'],
+['Cow','c/cow','Letter Y, thumb at your temple, twist forward.'],
+['Pig','p/pig','Flat hand under your chin, fingers flap.']],
+[['YOU HAVE DOG?','Do you have a dog?'],['I LOVE CAT','I love cats.']]],
+['Joining ideas','Small words that hold bigger sentences together.',[
+['Same','s/same','Both index fingers point forward and come together.'],
+['All','a/all','One hand circles out around the other and lands in its palm.'],
+['Only','o/only','Index finger up, turning until the palm faces you.'],
+['Class','c/class','Two curved hands circle outward to show a group.'],
+['Ask','a/ask','Palms together, drawn back toward you.']],
+[['ONLY YOU?','Just you?']]],
+['Out and about','The last lesson. From tomorrow it\'s a fresh mix every day.',[
+['Idea','i/idea','Little finger at your temple, then up and away.'],
+['Dollars','d/dollar','Hold one hand flat, like a stack of bills. Grip its fingers with your other hand and pull off the end, twice.'],
+['Cost','c/cost','Hooked index finger strikes down across your palm.'],
+['Shoes','s/shoes','Knock the sides of your fists together.'],
+['Excuse me','e/excuse','Fingertips brush along your other palm, twice.'],
+['Welcome','w/welcome','Open hand, palm up, sweeps in toward your body.']],
+[['YOUR SHOES, I LIKE','I like your shoes.']]],
+['Catch-up Saturday','That\'s every sign in the lessons. Have another conversation today and see how much further you get.',[],[]]];
+const LAST=D.length-1;
+const S=D.flatMap((d,i)=>d[2].map(s=>({d:i,w:s[0],u:s[1],h:s[2]})));
+const BY=Object.fromEntries(S.map(s=>[s.u,s])),fig=(u,c='',neg='')=>`<canvas ${neg&&'data-neg="1"'} class="sg ${c}" width="440" height="440" data-u="${u}" role="img" aria-label="Animated signer showing ${esc(BY[u].w)}"></canvas>`,
+strip=(u,c='',neg='')=>SIGNER.steps(u).length<2?'':`<div class="poses ${c}">${SIGNER.steps(u).map((t,i)=>`<figure><canvas width="260" height="260" data-u="${u}" data-s="${t}" ${neg&&'data-neg="1"'} aria-hidden="true"></canvas><figcaption>${i+1}</figcaption></figure>`).join('')}</div>`;
+const L={A:'Fist, thumb resting along the side.',B:'Four fingers straight up together, thumb folded across the palm.',C:'Hand curved like a C.',D:'Index finger up, the other fingertips meet the thumb.',E:'Fingers curled down, thumb tucked under the fingertips.',F:'Index finger and thumb touch, the other three up and spread.',G:'Index finger and thumb point sideways, a small gap between.',H:'Index and middle fingers together, pointing sideways.',I:'Fist with the little finger up.',J:'Make I, then draw a J in the air with the little finger.',K:'Index and middle up in a V, thumb between them.',L:'Index finger up, thumb out, an L.',M:'Thumb tucked under three fingers.',N:'Thumb tucked under two fingers.',O:'All fingertips meet the thumb in an O.',P:'K, tipped so it points down.',Q:'G, tipped so it points down.',R:'Index and middle fingers crossed.',S:'Fist, thumb across the front of the fingers.',T:'Fist, thumb between index and middle fingers.',U:'Index and middle fingers up, together.',V:'Index and middle fingers up, spread.',W:'Index, middle and ring fingers up, spread.',X:'Index finger up and hooked.',Y:'Thumb and little finger out, the rest folded.',Z:'Draw a Z in the air with your index finger.'};
+const T=[
+['HEY, YOU NAME?','Hi, what\'s your name?','02/hey-what-name-you',s=>[`HEY. MY NAME ${s.n}`,'Hi. My name is …'],'Now ask them the same: YOUR NAME?'],
+['NICE MEET YOU','Nice to meet you.','01/nice-to-meet-you',()=>['NICE MEET YOU','Nice to meet you too.']],
+['DEAF YOU?','Are you Deaf?','01/deaf-you',()=>['NO, HEARING I. I LEARN SIGN','No, I\'m hearing. I\'m learning to sign.'],'Swap in DEAF if that\'s you.'],
+['YOU LEARN SIGN, WHY?','Why are you learning sign?','01/you-learn-sign-why',()=>['I WANT MEET DEAF FRIEND','I want to make Deaf friends.'],'Change this to your real reason.'],
+['YOU LIVE WHERE?','Where do you live?','02/you-live-where',s=>[`I LIVE ${s.c}`,'I live in …'],'Ask back: YOU LIVE WHERE?'],
+['YOU WORK WHERE?','Where do you work?','02/you-work-where',s=>[`I WORK ${s.j}`,'I work at …']],
+['YOU LIKE YOUR WORK?','Do you like your work?','03/you-like-your-work',()=>['YES, I LIKE. or SO-SO','Yes, I like it. Or: it\'s so-so.']],
+['CHILDREN YOU?','Do you have children?','02/children-you',s=>s.k=='0'?['NO','No, I don\'t. Shake your head too.']:[`YES, I HAVE ${s.k} ${s.k=='1'?'CHILD':'CHILDREN'}`,`Yes, I have ${s.k}.`],'Ask back: CHILDREN YOU?'],
+['YOU LIKE LEARN SIGN?','Do you like learning sign?','01/you-like-learn-sign',()=>['YES, I LOVE SIGN. I NEED LEARN MORE','Yes, I love it. I need to learn more.']],
+['YOU THINK I SIGN GOOD?','Do you think I sign well?','03/you-think-i-sign-good',()=>['YES, YOU SIGN GOOD. SLOW PLEASE','Yes, you sign well. Slow down, please.'],'You can ask them this one as well.']];
+const END='<div class="turn"><h3>To finish</h3><div class="me"><b>THANK YOU. NICE MEET YOU</b><span>Then a wave goodbye.</span></div></div>';
+let st={auto:true,none:{},num:{},left:false,abc:{},mine:{},known:{},name:'',city:'',job:'',kids:'0'};try{st={...st,...JSON.parse(localStorage.getItem('asl9')||'{}')}}catch(e){}
+const save=()=>{try{localStorage.setItem('asl9',JSON.stringify(st))}catch(e){}};
+const start=new Date(2026,11,25),dt=i=>new Date(2026,11,25+i),TALK=8;
+const real=()=>{const n=new Date();return Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-start)/864e5)};
+let off=real(),today=Math.max(0,off);
+// after the lessons end, every date gets its own mix of 12, led by signs not marked "Got it"
+const isRev=i=>i>LAST||!D[i][2].length;
+const mixOf=i=>{const p=S.filter(s=>s.d<=i),n=p.length,a=p.map((s,j)=>[((j*37+i*53)%n)+(st.known[s.u]?n*.5:0),s]);return a.sort((x,y)=>x[0]-y[0]).slice(0,12).map(x=>x[1])};
+let picks={};const words=i=>isRev(i)?picks[i]||(picks[i]=mixOf(i)):S.filter(s=>s.d==i);
+const info=i=>D[i]||['Today\'s mix','Twelve signs picked for this date, starting with ones you haven\'t marked as got. Sign them all, then have a quick chat with someone.',[],[]];
+let day=today,tab='learn',q=[],cur=null,open=false,shown={};
+const count=()=>{const n=TALK-off,k=S.filter(s=>st.known[s.u]).length,k1=S.filter(s=>s.d<=TALK&&st.known[s.u]).length;
+$('count').textContent=n>=0?(n>1?n+' days until your January 2 conversation. ':n==1?'Your conversation is tomorrow. ':'Conversation day. ')+`You've got ${k1} of the ${S.filter(s=>s.d<=TALK).length} signs for it.`:`It's day ${off+1}. You've got ${k} of ${S.length} signs.`};
+const days=()=>{const n=Math.max(LAST,today,day)+1;$('days').innerHTML=Array.from({length:n},(_,i)=>`<button data-i="${i}" aria-pressed="${i==day}" aria-label="${dt(i).toDateString()}: ${esc(info(i)[0])}">${i==today?'Today':dt(i).toLocaleDateString('en-US',{weekday:'short'})}<b>${dt(i).getDate()==1||i==0?dt(i).toLocaleDateString('en-US',{month:'short'})+' ':''}${dt(i).getDate()}</b></button>`).join('');const b=$('days').children[day];$('days').scrollLeft=b.offsetLeft-$('days').clientWidth/2+b.offsetWidth/2};
+const stills=()=>document.querySelectorAll('canvas[data-s]').forEach(c=>SIGNER.draw(c,c.dataset.u,+c.dataset.s,false,false,!!c.dataset.neg));
+const TB=[['learn','Learn'],['run','Play'],['cards','Cards'],['abcs','ABC'],['nums','123'],['spell','Spell'],['talk','Talk']];
+const tabs=()=>{$('tabs').innerHTML=TB.map(t=>`<button data-t="${t[0]}" aria-pressed="${t[0]==tab}">${t[1]}</button>`).join('');TB.forEach(t=>$(t[0]).hidden=t[0]!=tab)};
+const learn=()=>{const d=info(day),wl=words(day).map(s=>[s.w,s.u,s.h]);$('learn').innerHTML=`<div class="hd"><h2>${d[0]}</h2><p>${d[1]}</p><div class="row">${day!=7&&day!=8?'<button class="go" data-go="run">Play the words</button><button data-go="cards">Drill these signs</button>':'<button class="go" data-go="talk">Open the conversation</button><button data-go="run">Play all the words</button><button data-go="cards">Drill the cards</button>'}${day==0?'<button data-go="spell">Spell my name</button>':''}<button data-go="abcs">Learn the alphabet</button></div><p class="key"><b>Orange</b> is your writing hand, <b style="background:#7db6f0">blue</b> is the other. Follow the arrow, or copy the numbered poses in order.</p></div>
+<div class="signs">${wl.map(s=>`<article><h3>${s[0]}${st.known[s[1]]?'<span class="ok">Got it</span>':''}</h3>${fig(s[1])}${strip(s[1])}<p>${s[2]}</p>${vid(s[1],WT,'watch')}</article>`).join('')}</div>
+${d[3].length?`<div class="say"><h3>Put it together</h3>${d[3].map(s=>`<div><b>${s[0]}</b><span>${s[1]}</span>${s[2]?vid(s[2],'Watch the sentence'):''}</div>`).join('')}</div>`:''}`;stills()};
+const deal=()=>{const p=$('pool').value;q=p=='mine'?mine():S.concat(p=='day'?[]:mine()).filter(s=>p=='day'?words(day).includes(s):p=='miss'?!st.known[s.u]&&s.d<=day:s.d<=day);for(let i=q.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[q[i],q[j]]=[q[j],q[i]]}next()};
+const next=()=>{cur=q.shift();open=false;card()};
+const card=()=>{const c=$('card');if(!cur){c.innerHTML='<p class="big">All done</p><p class="mid">Nothing left in this pile.</p><button class="go" data-c="deal">Go again</button>';return}
+const read=$('mode').value=='read',w=`<p class="big">${cur.w}</p>`,h=fig(cur.u)+strip(cur.u)+`<p class="mid">${cur.h}</p>`+draft(cur.u);
+c.innerHTML=(read?h:w)+(open?(read?w:h)+vid(cur.u,WT,'watch')+'<div class="row" style="justify-content:center"><button data-c="again">Not yet</button><button class="go" data-c="ok">Got it</button></div>':`<button class="go" data-c="show">${read?'Show the word':'Check my sign'}</button>`)+`<p class="soft">${q.length} more after this</p>`;stills()};
+let tm=0,at=0;
+const hand=k=>{if(/\d/.test(k))return `<canvas class="hand" width="300" height="300" data-u="${SIGNER.dig(+k)}" data-s=".46" role="img" aria-label="Hand for ${k}"></canvas>`;const v=HANDS[k];return `<svg class="hand" viewBox="${v[0]}" role="img" aria-label="Handshape for ${k}">`+v.slice(1).map(d=>{if(d[0]=='*')return `<path class="f" d="${d.slice(1)}"/>`;if(d[0]!='>')return `<path d="${d}"/>`;
+const n=d.match(/[\d.]+/g).map(Number),x=n.at(-2),y=n.at(-1),up=k=='J';return `<path class="m" d="${d.slice(1)}"/><path class="h" d="${up?`M${x-5} ${y+1}L${x+5} ${y+1}L${x} ${y-7}Z`:`M${x+1} ${y-5}L${x+1} ${y+5}L${x-7} ${y}Z`}"/>`}).join('')+'</svg>'};
+const letters=()=>[...$('word').value.toUpperCase()].filter(c=>L[c]||/\d/.test(c));
+const halt=()=>{clearInterval(tm);tm=0;$('play').textContent='Start'};
+const draw=()=>{const a=letters();if(!a.length){$('scard').innerHTML='<p class="big">Type a word</p><p class="mid">You\'ll see the hand for each letter.</p>';return}at=Math.min(at,a.length-1);
+$('scard').innerHTML=`<p class="big">${a[at]}</p>${hand(a[at])}<p class="mid">${L[a[at]]||cap(DG[a[at]])+'. Palm faces out.'}</p>${/^\d{1,3}$/.test($('word').value.trim())?'<p class="soft">This is digit by digit, like in a phone number. To count things, use the number\'s own sign below.</p>':''}${jumps()}<div class="strip">${a.map((c,i)=>`<button data-l="${i}" aria-pressed="${i==at}" aria-label="Letter ${i+1}, ${c}">${hand(c)}<span>${c}</span></button>`).join('')}</div>`;stills()};
+// find signs in what was typed: the longest phrase first, then single words
+const norm=t=>t.toLowerCase().replace(/\$\s*(\d[\d,]*)(?:\.(\d\d))?/g,(m,a,c)=>{a=a.replace(/,/g,'');return (/^[1-9]$/.test(a)?` usd${a} `:` ${a} dollars `)+(c&&+c?` ${+c} `:'')}).replace(/\b([1-9])\s+(dollars?|bucks?)\b/g,' usd$1 ').replace(/[\u2019']/g,'').replace(/\b(do|does|did) not\b|\b(doesnt|didnt)\b/g,'dont').replace(/(\d),(?=\d{3})/g,'$1').replace(/\d[\d\s().-]{5,}\d/g,p=>p.replace(/\D/g,'').length>6?p.replace(/\D/g,''):p).replace(/[^a-z0-9]+/g,' ').trim();
+const FIND={};S.forEach(x=>x.w.replace(/\(to sign\)/,'').split(/[\/,()]/).map(norm).filter(Boolean).forEach(w=>FIND[w]??=x.u));
+Object.entries({'h/hey':'hello','i/ix':'i,me,myself','y/you':'you,u','m/my':'mine','y/your':'yours','t/thankyou':'thanks,thank','a/again':'repeat','s/slow':'slowly','u/understand':'understood','s/sign':'signs,signing,sign language','l/learn':'learning,learned','s/spell':'fingerspell,spelling','l/live':'living','c/city':'town,community','w/work':'job,working','s/small':'little','b/big':'large','m/mom':'mother,mommy,mum,mama','d/dad':'father,daddy,papa','c/child':'children,kid,kids','h/have':'has','m/marriage':'marriage,marry','d/dont-like':'dislike','d/dollar':'dollar,bucks,buck','f/favorite':'favourite','h/hungry':'hunger','b/bathroom':'toilet,restroom','t/think':'thinking','g/grandma':'grandmother','g/grandpa':'grandfather','w/week':'weeks','p/past':'ago','f/finish':'done,finished,already','c/cardrive':'driving','s/store':'shop','s/sleep':'sleeping,asleep','b/brushteeth':'toothbrush,brush my teeth,brush your teeth','h/hurt':'pain,ouch','c/cry':'crying','a/angry':'mad','h/hamburger':'burger','c/cookie':'biscuit','m/man':'men','w/woman':'women','c/cost':'price','s/shoes':'shoe','e/excuse':'excuse','h/hearing':'hearing person','s/student':'pupil','w/wash':'washing','g/go':'going','c/come':'coming','l/love':'loves','a/ask':'asking'}).forEach(([u,l])=>l.split(',').forEach(w=>FIND[w]??=u));
+['know','like','want'].forEach(w=>FIND['not '+w]=FIND['dont '+w]);FIND.dont=FIND.not;
+const NO=['dont','not','isnt','arent','wasnt','havent','hasnt','never'];
+const NONEG=['y/yes','n/no','n/not','k/know','d/dont-know','l/like','d/dont-like','w/want','d/dont-want'];
+const DROP=['is','are','am','was','were','be','the','a','an'];
+const match=t=>{const ws=norm(t).split(' ').filter(Boolean),hit=[],miss=[],drop=[],look=[],digits=[],year=[];let run=[];const flush=()=>{if(run.length>1&&run.length<4)look.push(run.join(' '));run.forEach(w=>look.includes(w)||look.push(w));run=[]};const nm=norm(st.name);if(ws.length&&ws.join(' ')==nm)return{hit,miss,look,name:true};
+for(let i=0;i<ws.length;){let n=Math.min(3,ws.length-i),u;
+// numbers: up to 999 have a drawing, a year is signed in two halves, anything else goes digit by digit
+if(/^usd[1-9]$/.test(ws[i])){flush();const d=ws[i][3],u=SIGNER.usd(+d);BY[u]??={u,w:'$'+d,h:`Hold a ${d} with your palm facing out, then twist it quickly so your palm faces you. That one twist means dollars, so you don't add the DOLLARS sign.`,d:0};if(!hit.some(h=>h.u==u))hit.push({u,t:'$'+d});i++;continue}
+if(/\d/.test(ws[i])){flush();const w=ws[i],v=+w,add=x=>{const k=nreg(x);if(!hit.some(h=>h.u==k))hit.push({u:k,t:String(x)})};if(/^(0|[1-9]\d{0,2})$/.test(w))add(v);else if(/^\d{4}$/.test(w)&&v%100>9&&(v>1100&&v<2100)){add(v/100|0);add(v%100);year.push(w)}else digits.push(w);i++;continue}
+// "not hungry": the same sign with a headshake
+if(NO.includes(ws[i])&&i+1<ws.length&&!FIND[ws.slice(i,i+2).join(' ')]&&!FIND[ws.slice(i,i+3).join(' ')]){let k=Math.min(3,ws.length-i-1),v;for(;k>0;k--){const p=ws.slice(i+1,i+1+k).join(' ');v=FIND[p];if(v)break}if(v&&!NONEG.includes(v)){flush();hit.push({u:v,neg:true,t:ws.slice(i,i+1+k).join(' ')});i+=k+1;continue}}
+for(;n>0;n--){const p=ws.slice(i,i+n).join(' ');u=FIND[p]||(n==1&&p.length>3?FIND[p.replace(/s$/,'')]:0);if(u)break}if(u){flush();if(!hit.some(h=>h.u==u))hit.push({u,t:ws.slice(i,i+n).join(' ')});i+=n}else{if(DROP.includes(ws[i])&&ws.length>1){flush();drop.push(ws[i])}else{miss.push(ws[i]);run.push(ws[i])}i++}}flush();return{hit,miss,drop,look,digits,year}};
+// ---- words drafted by Claude, kept in this browser
+const cap=w=>w[0].toUpperCase()+w.slice(1),idOf=w=>'x/'+w.replace(/ /g,'-');
+const reg=w=>{const m=st.mine[w],u=idOf(w);if(!m||!SIGNER.add(u,m.steps))return false;BY[u]={u,w:cap(w),h:esc(m.how),d:m.d||0,mine:w};FIND[w]=u;return true};
+// a draft gives way once the app has its own drawing of that word
+Object.keys(st.mine).forEach(w=>{const u=FIND[w];if(u&&!u.startsWith('x/')){if(st.known[idOf(w)])st.known[u]=1;delete st.known[idOf(w)];delete st.mine[w]}});save();
+Object.keys(st.mine).forEach(w=>{if(!/^[a-z ]+$/.test(w)||!reg(w))delete st.mine[w]});
+const mine=()=>Object.keys(st.mine).filter(w=>st.mine[w].ok).map(w=>BY[idOf(w)]);
+let ask=null,web=false,pics=false,autoOff=false;const job={},stage={};
+const PROMPT=w=>`You choreograph a simple animated signer that teaches American Sign Language (ASL) to a beginner. Produce the citation-form ASL sign for the English word or phrase: "${w}".
+Use the most common everyday meaning and the most widely used US sign. If you can search, look for a written description of the handshape, location, movement and palm orientation (Lifeprint, HandSpeak, Signing Savvy) and follow it. It must be ASL, not BSL or another sign language. If ASL normally fingerspells this word, or you are not reasonably sure how it is signed, or the text is a person's name, a misspelling or an unfinished word, return {"found":false,"why":"one short plain sentence"}. Never invent a sign.
+
+SPACE. The signer faces the viewer. x: the viewer's right (+), so the signer's RIGHT hand, the main hand, is at negative x. y: up. z: toward the viewer. A hand is about 53 units long, wrist to fingertip.
+Landmarks [x,y,z]: chin 0,31,28; mouth 0,41,28; nose 0,52,30; forehead 0,78,27; right temple -25,74,16; right ear -28,54,10; right cheek -20,46,23; centre of chest 0,-12,20; right shoulder -42,0,10; belly 0,-42,20. Neutral space in front of the chest: right hand about -28,-8,46, left hand about 28,-8,46. Two hands touching meet near x 0, y -10, z 46.
+Limits: x -75..75, y -60..100, z 8..90.
+
+HAND = [shape, x, y, z, part, fingers, palm]
+part is which part of the hand sits at x,y,z: "t" middle fingertip, "i" index fingertip, "h" thumb tip, "p" centre of the palm, "w" wrist.
+fingers is the direction the straight fingers point (for a fist, where the knuckles point). palm is the direction the palm faces. Each is letters added together: u up, d down, f toward the viewer, b back to the signer, l the signer's left (+x), r the signer's right (-x), such as "u" or "lf"; or a vector like [0.7,0.3,0]. fingers and palm must be at right angles. Keep wrists natural: a right hand flat on the chest is fingers "l", palm "b"; a right hand held up to the viewer is fingers "u", palm "f"; an open right palm held out is fingers "f", palm "u".
+shape is one of: flat (flat hand), B (flat, thumb folded across), open (5, spread), bent (flat, bent at the knuckles), claw (spread, curved), C, O (flattened O, fingertips to thumb), fist (S), A (fist, thumb at the side), up (thumbs-up fist), T, one (index finger), X (hooked index), L, Lx (L with bent index), H (index and middle together; also U), n1 (index, middle and thumb out; also 3), n2 (n1 closed; index and middle meet thumb), F (also 9), Y, I (little finger), W, G (index and thumb parallel), G2 (G closed), m (open hand, middle finger bent in), mc (m closed on the thumb), w1 and w2 (alternate them to wiggle the fingers).
+
+STEP = [right hand, left hand, seconds to reach this step]. The left hand is 0 if unused, "m" for an exact mirror of the right, or its own HAND. Use 2 to 8 steps, 0.2 to 0.8 seconds each. The first step is the starting pose. For a repeated movement list the poses twice: A,B,A,B. Change the shape between steps when the handshape changes.
+
+EXAMPLES
+apple (hooked index knuckle twists at the cheek): [[["X",-20,48,24,"p",[0.7,0.5,-0.4],[0,-0.4,1]],0,0.28],[["X",-20,48,24,"p",[0.7,0.2,-0.5],[0.2,-1,0]],0,0.28],[["X",-20,48,24,"p",[0.7,0.5,-0.4],[0,-0.4,1]],0,0.28],[["X",-20,48,24,"p",[0.7,0.2,-0.5],[0.2,-1,0]],0,0.28]]
+thank you (flat fingertips at the chin move out and down): [[["flat",0,31,28,"t",[0.4,1,-0.1],"b"],0,0.5],[["flat",-6,-4,76,"p",[0.2,0.5,0.9],[0,0.9,-0.5]],0,0.7]]
+help (thumbs-up fist on the flat left palm, both rise): [[["up",8,-13,46,"p",[0.5,0,0.8],"l"],["flat",12,-27,44,"p",[-0.5,0,0.9],"u"],0.5],[["up",8,8,46,"p",[0.5,0,0.8],"l"],["flat",12,-6,44,"p",[-0.5,0,0.9],"u"],0.6]]
+more (pinched fingertips of both hands tap together): [[["O",-14,-4,48,"t",[1,0,0.2],[0,-0.5,-0.8]],"m",0.26],[["O",-1,-4,48,"t",[1,0,0.2],[0,-0.5,-0.8]],"m",0.22],[["O",-14,-4,48,"t",[1,0,0.2],[0,-0.5,-0.8]],"m",0.26],[["O",-1,-4,48,"t",[1,0,0.2],[0,-0.5,-0.8]],"m",0.22]]
+
+First settle the real sign: handshape, location, movement, palm. Then place it, and check each step puts the right part of the hand on the right landmark.
+Return only JSON: {"found":true,"how":"one or two plain sentences telling a beginner how to make it","sure":"high" or "medium" or "low","steps":[STEP,...],"sources":["https://..."]}. sources are pages you actually found, or [].`;
+const WHYNOT={not_granted:'This page wasn\'t given permission to ask Claude.',rate_limited:'You\'ve hit a usage limit for now. Try again later.'};
+const build=async (w,fb='')=>{if(job[w]=='busy')return;const prev=st.mine[w],fix=prev?`
+
+A previous attempt was rejected as wrong. Do not repeat it; check the real sign again from scratch.${fb?` The learner says this is wrong with it: "${fb.slice(0,200).replace(/["\\]/g,' ')}".`:''}
+Previous steps: ${JSON.stringify(prev.steps)}`:'';job[w]='busy';stage[w]='Looking up the sign and drawing it...';redo();
+try{const o={modelTier:'complex',cache:false};if(web)o.webSearch=true;const v=await ask.json(PROMPT(w)+fix,o);
+if(!v||v.found!==true){job[w]=v&&typeof v.why=='string'?'No drawing: '+v.why.slice(0,200):'Claude wasn\'t sure how this one is signed, so it didn\'t draw it.';if(!prev){st.none[w]=job[w];save()}}
+else{const old=st.mine[w];st.mine[w]={steps:v.steps,how:String(v.how||'').slice(0,320),sure:['high','medium'].includes(v.sure)?v.sure:'low',src:(Array.isArray(v.sources)?v.sources:[]).filter(x=>typeof x=='string'&&/^https:\/\/[^\s"'<>]+$/.test(x)).slice(0,3),d:Math.max(0,off)};
+if(reg(w)){delete st.none[w];save();redo();await check(w)}else{if(old)st.mine[w]=old;else delete st.mine[w];job[w]='That drawing came out broken. Try again, or use the videos.'}}}
+catch(e){fail(e);job[w]=WHYNOT[e&&e.code]||'That didn\'t work. Try again, or use the videos.'}redo();autoNext()};
+const fail=e=>{if(e&&['not_granted','rate_limited','sampling_disabled','session_expired','not_declared','capability_disabled'].includes(e.code))autoOff=true};
+// ---- the checker: Claude looks at pictures of the finished poses and compares them with the real sign
+const shots=u=>new Promise(ok=>{const t=SIGNER.steps(u),n=440,c=document.createElement('canvas');c.width=n*t.length;c.height=n+40;const g=c.getContext('2d');g.fillStyle='#fff1c4';g.fillRect(0,0,c.width,c.height);t.forEach((x,i)=>{const k=document.createElement('canvas');k.width=k.height=n;SIGNER.draw(k,u,x,false,false);g.drawImage(k,i*n,40);g.fillStyle='#000';g.font='bold 30px sans-serif';g.fillText(i+1,i*n+14,32)});c.toBlob(ok,'image/png')});
+const CHECK=w=>`${PROMPT(w).split('First settle the real sign')[0]}
+YOUR JOB NOW is different: act as a strict checker of a drawing someone else made for this sign. Do not assume it is right.
+Their written how-to: ${JSON.stringify(st.mine[w].how)}
+Their steps: ${JSON.stringify(st.mine[w].steps)}
+${pics?'The picture shows their distinct poses in order, numbered. The signer faces you: orange is the right (main) hand, blue the left. The light shade is the palm side of a hand, the strong shade is the back.':''}
+1. Establish how the sign is really made, from a written description if you can search. 2. Compare handshape, location, palm direction, movement and number of hands. Look at the picture for hands in the wrong place, facing the wrong way, not touching where they should, or passing through the head or each other. Ignore small drawing roughness and accepted regional variants.
+Return only JSON: {"ok":true} if a fluent signer would recognise it as this sign, or {"ok":false,"problem":"one short plain sentence","how":"corrected how-to","steps":[corrected STEP list]}. Leave out steps if you cannot give a correct version.`;
+const check=async w=>{const m0=st.mine[w];if(!m0||!ask)return;job[w]='busy';
+try{for(let i=0;i<2;i++){stage[w]=i?'Fixed a mistake. Checking it again...':'Checking the drawing...';redo();const m=st.mine[w],o={modelTier:'complex',cache:false};if(web)o.webSearch=true;if(pics)o.images=[await shots(idOf(w))];
+const v=await ask.json(CHECK(w),o);if(!st.mine[w])break;if(v&&v.ok===true){m.chk=i?'fixed':'pass';delete m.bad;break}
+m.chk='doubt';m.bad=String(v&&v.problem||'Something about it doesn\'t match the real sign.').slice(0,220);m.ok=0;
+const old=m.steps,oh=m.how;if(!v||!Array.isArray(v.steps))break;m.steps=v.steps;if(typeof v.how=='string'&&v.how)m.how=v.how.slice(0,320);if(!reg(w)){m.steps=old;m.how=oh;reg(w);break}m.chk='unsure'}
+delete job[w]}catch(e){fail(e);delete job[w]}save();redo()};
+// ---- draw missing words without being asked: waits until typing stops, one word at a time, three per entry
+let autoT=0,autoN=0;const autoStop=()=>clearTimeout(autoT);
+const autoNext=(wait=300)=>{clearTimeout(autoT);if(!st.auto||autoOff||!ask||tab!='spell')return;autoT=setTimeout(()=>{if(tab!='spell'||autoN>=3||Object.values(job).includes('busy'))return;const m=match($('word').value),old=m.hit.map(h=>BY[h.u].mine).find(w=>w&&!st.mine[w].chk&&!job[w]);if(old){autoN++;check(old).then(()=>autoNext());return}
+const w=(m.look||[]).find(w=>w.length>1&&!job[w]&&!st.none[w]);if(w){autoN++;build(w)}},wait)};
+const drop=w=>{const u=idOf(w);delete st.mine[w];delete st.known[u];delete FIND[w];delete BY[u];save();redo()};
+const jobUI=w=>{if(!ask)return'';if(job[w]=='busy')return `<p role="status"><b>${stage[w]}</b></p>`;const m=job[w]||st.none[w];return `${m?`<p role="status">${esc(m)}</p>`:''}<button class="go" data-b="${w}">${m?'Try again':'Draw it for me'}</button>`};
+const draft=u=>{const w=BY[u].mine;if(!w)return'';const m=st.mine[w],head={pass:'Drawn by Claude, then checked by Claude.',fixed:'Drawn by Claude. Its check found a mistake and fixed it.',unsure:'Drawn by Claude. It was corrected twice and may still be off.',doubt:'Claude checked this drawing and thinks it\'s wrong.'}[m.chk]||'Drawn by Claude and not checked yet.';
+return `<p class="draft"><b>${head}</b> ${m.bad&&(m.chk=='doubt'||m.chk=='unsure')?esc(m.bad)+' Use the video for this one.':'No fluent signer has looked at it, so compare it with the video.'}${m.src.length?' Based on: '+m.src.map(x=>`<a href="${esc(x)}" target="_blank" rel="noopener">${esc(new URL(x).hostname)}</a>`).join(', '):''}</p>`};
+const draftBtns=u=>{const w=BY[u].mine;if(!w)return'';return `<div class="row" style="justify-content:center">${st.mine[w].ok?'<span>In your practice</span>':st.mine[w].chk=='doubt'||job[w]=='busy'?'':`<button class="go" data-ok="${w}">It matches, add to practice</button>`}${ask?(job[w]=='busy'?`<b role="status">${stage[w]}</b>`:`<button data-b="${w}">Redraw</button>`):''}<button data-x="${w}">Remove</button></div>${ask&&job[w]!='busy'?`<label class="fb">What looks wrong? Tell Claude, then press Redraw<input data-f="${w}" maxlength="200" autocomplete="off" placeholder="Wrong hand shape, wrong place..."></label>`:''}${job[w]&&job[w]!='busy'?`<p role="status">${esc(job[w])}</p>`:''}`};
+const redo=()=>{sKey='';if(tab=='spell')signFor()};
+// ---- opposites: drawn pairs first, then a headshake, then a word to look up
+const PAIR=['y/yes n/no','k/know d/dont-know','l/like d/dont-like','w/want d/dont-want','g/good b/bad','h/happy s/sad','b/big s/small','d/deaf h/hearing','d/day n/night','c/come g/go','f/future p/past','n/nice b/bad'].map(p=>p.split(' '));
+const MATE=['m/mom d/dad','b/brother s/sister','b/boy g/girl','m/man w/woman','h/husband w/wife','s/son d/daughter','g/grandma g/grandpa','s/student t/teacher','m/my y/your','i/ix y/you','c/cat d/dog'].map(p=>p.split(' '));
+const SHAKE=['u/understand','h/have','n/need','f/feel','t/think','l/learn','w/work','l/live','h/hungry','m/marriage','h/hurt','h/help','s/sleep','a/angry','f/fine','s/sign','s/spell','f/favorite','c/cry','d/drink'];
+const WOPP={};'hot cold,up down,in out,open close,easy hard,fast slow,new old,young old,early late,full empty,wet dry,clean dirty,rich poor,strong weak,right wrong,same different,start stop,here there,more less,first last,remember forget,can cannot,always never,win lose,buy sell,give take,hello goodbye,black white,tall short,true false,love hate,laugh cry,sick healthy,beautiful ugly,friend enemy,question answer,push pull,thin fat,heavy light,near far,inside outside,summer winter,today tomorrow,wake sleep,all none,with without,please no thank you'.split(',').forEach(p=>{const [a,...b]=p.split(' ');if(a=='please')return;const c=b.join(' ');WOPP[a]??=c;WOPP[c]??=a});
+const other=(L,u)=>{const p=L.find(p=>p.includes(u));return p&&p.find(x=>x!=u)};
+const oppOf=(h,alone)=>{if(h.neg)return{u:h.u,l:'Opposite',t:BY[h.u].w};const o=other(PAIR,h.u);if(o)return{u:o,l:'Opposite',t:BY[o].w};if(SHAKE.includes(h.u))return{u:h.u,neg:true,l:'Opposite',t:(['h/hungry','m/marriage','a/angry','f/fine','f/favorite'].includes(h.u)?'Not ':'Don\'t ')+BY[h.u].w.replace(/ \(.*/,'').toLowerCase()};const w=WOPP[h.t];if(w)return{w};const m=alone&&other(MATE,h.u);return m&&{u:m,l:'Goes with',t:BY[m].w}};
+const NEGH='Make the same sign, but shake your head the whole time. You don\'t need a separate sign for "not".';
+const jumps=()=>{const m=match($('word').value);let o='';if(m.hit.length+m.look.length==0)return'';if(m.hit.length==1){const p=oppOf(m.hit[0],m.miss.length==0);o=p?p.w?wordBtn(p.w):`<button data-j="2">${p.l}: ${esc(p.t)}</button>`:''}else if(!m.hit.length&&m.look.length==1&&WOPP[m.look[0]])o=wordBtn(WOPP[m.look[0]]);
+return `<div class="row" style="justify-content:center"><button data-j="1">${m.hit.length?'See the sign':'Look up the sign'}</button>${o}</div>`};
+const setWord=w=>{halt();$('word').value=w;idle();autoN=0;autoNext(300);$('word').scrollIntoView({block:'center'})};
+const wordBtn=w=>`<button data-w="${esc(w)}">Opposite: ${esc(w)}</button>`;
+let sKey='';const signFor=()=>{const m=match($('word').value),k=JSON.stringify(m);if(k==sKey)return;sKey=k;
+$('ssign').innerHTML=(m.hit.length?`<h2 style="margin:26px 0 6px">${m.hit.length>1?'Now sign the words':'Now sign it'}</h2><p class="key"><b>Orange</b> is your writing hand, <b style="background:#7db6f0">blue</b> is the other.</p>`+'<div class="duo">'+m.hit.map(h=>{const nm=(t=>t[0].toUpperCase()+t.slice(1))(h.neg||/^(dont|not) /.test(h.t)?h.t.replace(/^dont/,"don't"):h.t),n=h.neg?1:'',o=m.hit.length<3?oppOf(h,m.hit.length+m.miss.length==1):null,dup=o&&o.u&&m.hit.some(x=>x.u==o.u&&!!x.neg==!!o.neg);
+return `<article><h3>${esc(nm)}</h3>${fig(h.u,'',n)}${strip(h.u,'',n)}<p>${n?NEGH+' The sign: ':''}${BY[h.u].h}</p>${draft(h.u)}${vid(h.u,WT,'watch')}${draftBtns(h.u)}${o&&o.w?wordBtn(o.w):''}</article>`+(o&&o.u&&!dup?`<article class="opp"><h3><small>${o.l}</small>${esc(o.t)}</h3>${fig(o.u,'',o.neg?1:'')}${strip(o.u,'',o.neg?1:'')}<p>${o.neg?NEGH:BY[o.u].h}</p>${vid(o.u,o.neg?'Watch the sign without the headshake':WT,'watch')}</article>`:'')}).join('')+'</div>':'')
++(m.name?'<p>Names are always spelled, so this one is all fingerspelling.</p>':m.miss.length?`<h2 style="margin:26px 0 6px">Look ${m.look.length>1?'these':'it'} up</h2><p>There's no drawing for ${m.look.length>1?'these':'this one'} yet${ask&&st.auto&&!autoOff?', so Claude will try to make one when you stop typing':''}. These dictionaries have real people signing. If a word has several signs, pick the one that fits your meaning. If there's nothing, spell it.</p>`+m.look.map(w=>`<article><h3>${esc(w[0].toUpperCase()+w.slice(1))}</h3><a class="watch" href="https://www.signasl.org/sign/${encodeURIComponent(w.replace(/ /g,'-'))}" target="_blank" rel="noopener">See videos of the sign</a><a href="https://www.signingsavvy.com/search/${encodeURIComponent(w)}" target="_blank" rel="noopener">Try a second dictionary</a>${jobUI(w)}${WOPP[w]?wordBtn(WOPP[w]):''}</article>`).join(''):'')+(m.year?.length?`<p>As a year, sign <b>${esc(m.year.join(', '))}</b> in two halves, the way you'd say it.</p>`:'')+(m.digits?.length?`<p>Sign <b>${esc(m.digits.join(', '))}</b> one at a time with your palm facing out, as shown above.</p>`:'')+(m.drop?.length?`<p>ASL leaves out <b>${esc(m.drop.join(', '))}</b>, so skip ${m.drop.length>1?'those':'that'} when you sign it.</p>`:'');stills()};
+const idle=()=>{at=0;draw();signFor()};
+const play=()=>{if(tm){halt();return}const a=letters();if(!a.length){$('word').focus();return}at=0;draw();$('play').textContent='Stop';tm=setInterval(()=>{if(at>=a.length-1){halt();return}at++;draw()},+$('pace').value)};
+$('ssign').onclick=e=>{const d=e.target.dataset;if(d.w)setWord(d.w);else if(d.b){const f=[...document.querySelectorAll('[data-f]')].find(x=>x.dataset.f==d.b);build(d.b,f?f.value.trim():'')}else if(d.ok){st.mine[d.ok].ok=1;save();redo()}else if(d.x)drop(d.x)};
+$('scard').onclick=e=>{if(e.target.dataset.w){setWord(e.target.dataset.w);return}if(e.target.dataset.j){(e.target.dataset.j=='2'&&document.querySelector('#ssign .opp')||$('ssign')).scrollIntoView({behavior:calm.matches?'auto':'smooth'});return}const b=e.target.closest('[data-l]');if(b){halt();at=+b.dataset.l;draw()}};
+$('toabc').onclick=()=>{go('abcs');$('tabs').scrollIntoView()};
+const lefty=()=>{document.body.classList.toggle('left',!!st.left);$('lefty').setAttribute('aria-checked',!!st.left)};
+$('lefty').onclick=()=>{st.left=!st.left;save();lefty()};lefty();
+let R=[],ri=0,rt=0,rh=0,rOn=false,rSee=false;
+const rdraw=()=>{const c=R[ri];$('rcard').innerHTML=`<p class="soft">Word ${ri+1} of ${R.length}, from ${dt(c.d).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</p><p class="big">${c.w}</p>${fig(c.u,rSee?'':'hid')}${strip(c.u,rSee?'':'hid')}<p class="mid" style="min-height:3em">${rSee?c.h:''}</p>${c.mine?draft(c.u):''}${vid(c.u,WT,'watch')}`;stills()};
+const rstop=()=>{rOn=false;clearTimeout(rt);clearTimeout(rh);$('rplay').textContent='Play'};
+const rshow=()=>{if(!R.length)return;clearTimeout(rt);clearTimeout(rh);const h=$('rhow').value,ms=$('rpace').value*1000;rSee=h=='now'||(h=='late'&&!rOn);rdraw();if(!rOn)return;
+if(h=='late')rh=setTimeout(()=>{rSee=true;rdraw()},ms*.45);rt=setTimeout(()=>rstep(1),ms)};
+const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const rstep=n=>{if(!R.length)return;ri+=n;if(ri>=R.length){ri=0;if($('rorder').value=='mix')mix(R)}if(ri<0)ri=R.length-1;rshow()};
+const rload=()=>{rstop();{const p=$('rpool').value;R=p=='mine'?mine():S.concat(p=='day'?[]:mine()).filter(s=>p=='day'?words(day).includes(s):s.d<=day)}if(!R.length){$('rcard').innerHTML='<p class="big">Nothing here yet</p><p class="mid">In Spell, look up a word, have it drawn, then add it to practice.</p>';return}if($('rorder').value=='mix')mix(R);ri=0;rshow()};
+$('rplay').onclick=()=>{if(!R.length)return;if(rOn){rstop();return}rOn=true;$('rplay').textContent='Pause';rshow()};
+$('rnext').onclick=()=>rstep(1);$('rback').onclick=()=>rstep(-1);
+$('rpool').onchange=$('rorder').onchange=rload;$('rpace').onchange=$('rhow').onchange=rshow;
+$('rcard').onclick=e=>{if(e.target.closest('a'))rstop()};
+const W='cat,mom,home,book,music,pizza,coffee,snow,happy,river,jazz,quick,lemon,guitar,movie,taxi,friday,zebra,winter,garden'.split(',');
+const fs=(v,b)=>{const x=v.trim().toUpperCase();return x?esc(x.split(/\s+/).map(w=>[...w].join('-')).join(' ')):b};
+const talk=()=>{const s={n:fs(st.name,'(spell your name)'),c:fs(st.city,'(spell your city)'),j:fs(st.job,'(spell your workplace)'),k:st.kids};
+$('turns').innerHTML=T.map((t,i)=>{const a=t[3](s);return `<div class="turn"><b>${t[0]}</b>${shown[i]?`<span>${t[1]}</span>`:''}<div class="row">${vid(t[2],'Watch them ask')}<button data-r="${i}" aria-expanded="${!!shown[i]}">${shown[i]?'Hide':'Show meaning and answer'}</button></div>${shown[i]?`<div class="me"><b>${a[0]}</b><span>${a[1]}</span>${t[4]?`<span class="soft">${t[4]}</span>`:''}</div>`:''}</div>`}).join('')+END};
+const go=t=>{if(tab=='spell'&&t!='spell'&&tm){halt();idle()}if(t!='run')rstop();tab=t;tabs();if(t=='run')rload();if(t=='cards')deal();if(t=='learn')learn();if(t=='talk')talk();if(t=='abcs')aNew();if(t=='nums')nNew();if(t=='spell'&&!tm){if(!$('word').value)$('word').value=st.name||'hello';idle()}};
+// ---- numbers
+const nurl=n=>'https://www.lifeprint.com/asl101/pages-signs/n/numbers'+(n<11?'1-10':n<21?'11-20':n<31?'21-30':n<100?'31-40':'100-900')+'.htm';
+const DG=['fingers and thumb curve into an O','index finger','index and middle fingers, spread','thumb, index and middle fingers','four fingers spread, thumb folded in','all five fingers spread','thumb touches the little finger, the other three up','thumb touches the ring finger, the other three up','thumb touches the middle finger, the other three up','thumb touches the index finger, the other three up'];
+const nhow=n=>{const a=n/10|0,b=n%10;if(n>99){const h=n/100|0,r=n%100;return `Sign ${h}, then a C for hundred.${r?` Then sign ${r}: ${nhow(r)[0].toLowerCase()+nhow(r).slice(1)}`:''}`}
+if(n==0)return 'Your '+DG[0]+'. Palm faces out.';if(n<6)return cap(DG[n])+'. Palm faces you.';if(n<10)return cap(DG[n])+'. Palm faces out.';if(n==10)return 'Thumbs-up fist, wagged side to side.';
+if(n==11)return 'Palm faces you. Start with a fist and flick your index finger up, twice.';if(n==12)return 'Palm faces you. Start with a fist and flick two fingers up, twice.';if(n==13)return 'Palm faces you. Hold a 3 and bend the two fingers toward you, twice. Your thumb stays out.';if(n==14)return 'Palm faces you. Hold a 4 and bend all four fingers toward you, twice.';if(n==15)return 'Palm faces you. Hold a 5 and bend the four fingers toward you, twice. Your thumb stays out.';
+if(n<20)return `Hold a ${b} with your palm toward you, then twist it to face out, twice.`;if(n==20)return 'Palm faces out. Tap your thumb and index finger together, twice.';if(n==21)return 'Make an L with your palm toward you and bend your thumb, twice.';if(n==23)return 'Hold a 3, palm out, and flutter your middle finger, twice.';if(n==25)return 'Hold a 5, palm out, and flutter your middle finger, twice.';
+if(a==b)return `Hold a ${a} with your palm tipped down. Bounce it once, move it a little outward, and bounce it again.`;if(a==2)return `Make an L, then a ${b}. Palm faces out.`;if(n==30)return 'Hold a 3, then close those three fingers together. Palm faces out.';
+return `Sign ${a}, then ${b}, moving a little outward. Palm faces out.${a>5&&b>5?' Many signers rock the hand smoothly from one to the other.':''}`};
+const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i),NS=[range(1,5),range(6,10),range(11,15),range(16,20),range(21,30),[40,50,60,70,80,90,100]],NALL=[0,...NS.flat()];
+const nreg=n=>{const u=SIGNER.num(n);BY[u]??={u,w:String(n),h:nhow(n),d:0};return u};NALL.forEach(nreg);
+const ONES='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ');ONES.forEach((w,n)=>FIND[w]??='num/'+n);'twenty thirty forty fifty sixty seventy eighty ninety'.split(' ').forEach((w,i)=>{const t=(i+2)*10;FIND[w]??=nreg(t);ONES.slice(1,10).forEach((o,j)=>FIND[w+' '+o]??=nreg(t+j+1))});FIND['one hundred']??=FIND.hundred??='num/100';
+let nM='study',nC=1,nQ=null;const nset=()=>{const v=+$('nset').value;return v<6?NS[v]:NALL},nl=n=>st.num[n]||0;
+const nNew=()=>{const s=nset();if(nM=='study'){if(!s.includes(nC))nC=s[0]}else{const p=s.filter(n=>n!=nC),low=Math.min(...p.map(nl)),c=Math.random()<.7?p.filter(n=>nl(n)==low):p;nC=c[Math.random()*c.length|0];const near=mix([...new Set([nC-1,nC+1,nC-10,nC+10,nC%10,nC<10?nC+10:nC*10%100])].filter(n=>n!=nC&&NALL.includes(n)));nQ={o:mix([nC,...[...near,...mix(NALL.filter(n=>n!=nC&&!near.includes(n)))].slice(0,3)]),bad:[],done:false}}ndraw()};
+const ndraw=()=>{const u=nreg(nC);document.querySelectorAll('#nmode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==nM));
+const k=NALL.filter(n=>nl(n)>=3).length;$('nsum').textContent=k==NALL.length?'You know them all. Try any number up to 999 below.':`You know ${k} of ${NALL.length} numbers. Start with 1 to 10, then the teens. Three right in a row and a number is learned.`;
+$('nmap').innerHTML=NALL.map(n=>`<button data-n="${n}" class="${nl(n)>=3?'got':''}" ${nM=='study'&&n==nC?'aria-current="true"':''} aria-label="${n}, ${nl(n)>=3?'learned':nl(n)+' of 3'}">${n}<i style="--p:${nl(n)/3*100}%"></i></button>`).join('');
+const c=$('ncard'),pic=fig(u).replace(/aria-label="[^"]*"/,nM=='name'?'aria-label="A number sign"':'aria-label="Signer showing '+nC+'"')+strip(u),how=`<p class="mid">${nhow(nC)}</p>`;
+if(nM=='study')c.innerHTML=`<p class="big">${nC}</p>${pic}${how}${vid(u,WT,'watch')}${nset().includes(nC)?`<div class="row" style="justify-content:center"><button data-a="-1">Back</button>${nC==nset().at(-1)?'<button class="go" data-a="quiz">Quiz me on these</button>':'<button class="go" data-a="1">Next number</button>'}</div>`:''}`;
+else if(nM=='name')c.innerHTML=`<p class="mid">Which number is this?</p>${fig(u).replace(/aria-label="[^"]*"/,'aria-label="A number sign"')}<div class="pick">${nQ.o.map(o=>`<button data-o="${o}" class="${nQ.done&&o==nC?'yes':nQ.bad.includes(o)?'bad':''}" ${nQ.done||nQ.bad.includes(o)?'disabled':''}>${o}</button>`).join('')}</div>${nQ.done?`<p class="mid"><b>${nQ.bad.length?'It\'s '+nC+'.':'Right, '+nC+'.'}</b> ${nhow(nC)}</p><button class="go" data-a="next">Next</button>`:nQ.bad.length?'<p class="mid">Not that one. Watch the fingers and the way the palm faces, then try again.</p>':''}`;
+else c.innerHTML=`<p class="mid">Make this number</p><p class="big">${nC}</p>${nQ.done?pic+how+'<div class="row" style="justify-content:center"><button data-a="miss">Not yet</button><button class="go" data-a="hit">Got it</button></div>':'<button class="go" data-a="show">Check my hand</button>'}`;stills()};
+const nscore=ok=>{st.num[nC]=ok?Math.min(3,nl(nC)+1):0;save()};
+$('nmode').onclick=e=>{const m=e.target.dataset.m;if(m){nM=m;nNew()}};$('nset').onchange=()=>{if(nM=='study')nC=nset()[0];nNew()};
+$('nany').oninput=e=>{const v=e.target.value.replace(/\D/g,'');e.target.value=v;if(v){nM='study';nC=+v;ndraw()}};
+$('nmap').onclick=e=>{const b=e.target.closest('button');if(!b)return;nM='study';nC=+b.dataset.n;const i=NS.findIndex(s=>s.includes(nC));$('nset').value=i<0?6:i;ndraw();$('ncard').scrollIntoView({block:'nearest'})};
+$('ncard').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,o=b.dataset.o;if(a=='next')nNew();else if(a=='quiz'){nM='name';nNew()}else if(a=='show'){nQ.done=true;ndraw()}else if(a=='hit'||a=='miss'){nscore(a=='hit');nNew()}else if(a){const s=nset();nC=s[(s.indexOf(nC)+ +a+s.length)%s.length];ndraw()}
+else if(o){if(+o==nC){nQ.done=true;if(!nQ.bad.length)nscore(true)}else{if(!nQ.bad.length)nscore(false);nQ.bad.push(+o)}ndraw()}};
+// ---- alphabet: a letter is learned after three right answers in a row
+let aM='study',aL='A',aQ=null,aLast='';
+const SIM={A:'STE',B:'FWU',C:'OGD',D:'FLR',E:'SAO',F:'DBW',G:'QHL',H:'GUP',I:'JYL',J:'IYZ',K:'VPR',L:'GDY',M:'NTS',N:'MTS',O:'CEF',P:'QKH',Q:'PGH',R:'UVK',S:'AET',T:'NMA',U:'RVH',V:'UKW',W:'VFB',X:'DTL',Y:'IJL',Z:'DLJ'};
+const aset=()=>[...$('aset').value],lv=l=>st.abc[l]||0,shuf=a=>mix([...a]);
+const aNew=()=>{const s=aset();if(aM=='study'){if(!s.includes(aL))aL=s[0]}else{const p=s.filter(l=>l!=aLast),low=Math.min(...p.map(lv)),c=Math.random()<.7?p.filter(l=>lv(l)==low):p;aL=c[Math.random()*c.length|0];aLast=aL;aQ={o:shuf([aL,...SIM[aL]]),bad:[],done:false}}adraw()};
+const adraw=()=>{document.querySelectorAll('#amode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==aM));
+const n=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].filter(l=>lv(l)>=3).length;$('asum').textContent=n==26?'You know all 26 letters. Come back now and then to keep them.':`You know ${n} of 26 letters. Study a group, then quiz yourself. Three right in a row and a letter is learned.`;
+$('amap').innerHTML=Object.keys(L).map(l=>`<button data-l="${l}" class="${lv(l)>=3?'got':''}" ${aM=='study'&&l==aL?'aria-current="true"':''} aria-label="${l}, ${lv(l)>=3?'learned':lv(l)+' of 3'}">${l}<i style="--p:${Math.min(3,lv(l))/3*100}%"></i></button>`).join('');
+const c=$('acard');if(aM=='study'){const s=aset(),i=s.indexOf(aL);c.innerHTML=`<p class="big">${aL}</p>${hand(aL)}<p class="mid">${L[aL]}</p><p class="soft">Easy to mix up with ${[...SIM[aL]].slice(0,2).join(' and ')}</p><div class="row" style="justify-content:center"><button data-a="-1">Back</button>${i==s.length-1?'<button class="go" data-a="quiz">Quiz me on these</button>':'<button class="go" data-a="1">Next letter</button>'}</div>`;return}
+const btn=(o,h)=>`<button data-o="${o}" class="${aQ.done&&o==aL?'yes':aQ.bad.includes(o)?'bad':''}" ${aQ.done||aQ.bad.includes(o)?'disabled':''} ${h?`aria-label="Hand ${aQ.o.indexOf(o)+1}"`:''}>${h?hand(o).replace(/ aria-label="[^"]*"/,''):o}</button>`;
+c.innerHTML=(aM=='name'?`<p class="mid">Which letter is this?</p>${hand(aL).replace(/aria-label="[^"]*"/,'aria-label="A handshape"')}`:`<p class="mid">Which hand makes</p><p class="big">${aL}</p>`)+`<div class="pick">${aQ.o.map(o=>btn(o,aM=='find')).join('')}</div>`+(aQ.done?`<p class="mid"><b>${aQ.bad.length?'It\'s '+aL+'.':'Right, '+aL+'.'}</b> ${L[aL]} Now make it with your own hand.</p><button class="go" data-a="next">Next</button>`:aQ.bad.length?`<p class="mid">That one is ${aQ.bad.at(-1)}. ${L[aQ.bad.at(-1)]} Try again.</p>`:'')};
+$('amode').onclick=e=>{const m=e.target.dataset.m;if(m){aM=m;aNew()}};$('aset').onchange=()=>{if(aM=='study')aL=aset()[0];aNew()};
+$('amap').onclick=e=>{const b=e.target.closest('button');if(!b)return;aL=b.dataset.l;aM='study';if(!aset().includes(aL))$('aset').value=[...$('aset').options].find(o=>o.value.includes(aL)).value;adraw();$('acard').scrollIntoView({block:'nearest'})};
+$('acard').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,o=b.dataset.o;if(a=='next')aNew();else if(a=='quiz'){aM='name';aNew()}else if(a){const s=aset();aL=s[(s.indexOf(aL)+ +a+s.length)%s.length];adraw()}
+else if(o){if(o==aL){aQ.done=true;if(!aQ.bad.length)st.abc[aL]=Math.min(3,lv(aL)+1);save()}else{if(!aQ.bad.length)st.abc[aL]=0;aQ.bad.push(o);save()}adraw();const n=$('acard').querySelector('[data-a=next]');if(n)n.focus({preventScroll:true})}};
+$('days').onclick=e=>{const b=e.target.closest('button');if(!b)return;day=+b.dataset.i;days();go(tab=='cards'||tab=='run'?tab:'learn')};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)};
+$('learn').onclick=e=>{const g=e.target.dataset.go;if(g){if(g=='cards')$('pool').value='day';if(g=='run')$('rpool').value='sofar';go(g);$('tabs').scrollIntoView()}};
+$('card').onclick=e=>{const a=e.target.dataset.c;if(!a)return;if(a=='show'){open=true;card()}else if(a=='deal')deal();else{if(a=='ok')st.known[cur.u]=1;else{delete st.known[cur.u];q.splice(Math.min(3,q.length),0,cur)}save();count();next()}};
+$('pool').onchange=deal;$('mode').onchange=()=>{open=false;card()};
+$('play').onclick=play;$('word').oninput=()=>{halt();idle();autoN=0;autoNext(2200)};$('word').onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();autoNext(0)}};
+$('auto').onclick=()=>{st.auto=!st.auto;save();$('auto').setAttribute('aria-checked',st.auto);if(st.auto){autoOff=false;autoN=0;autoNext(0)}else autoStop()};$('auto').setAttribute('aria-checked',!!st.auto);$('pace').onchange=()=>{if(tm){halt();play()}};
+$('rand').onclick=()=>{halt();$('word').value=Math.random()<.7?norm(S[Math.random()*S.length|0].w.split(/[\/,(]/)[0]):W[Math.random()*W.length|0];idle()};
+['name','city','job','kids'].forEach(i=>{$(i).value=st[i];$(i).oninput=()=>{st[i]=$(i).value;save();talk()}});
+$('turns').onclick=e=>{const r=e.target.dataset.r;if(r!=null){shown[r]=!shown[r];talk();document.querySelector(`[data-r="${r}"]`).focus()}};
+$('showall').onclick=()=>{T.forEach((t,i)=>shown[i]=true);talk()};$('hideall').onclick=()=>{shown={};talk()};
+$('abc').innerHTML=Object.entries(L).map(([k,v])=>`<div><b>${k}</b>${hand(k)}<span>${v}</span></div>`).join('');
+// draw every visible signer (the numbered stills are drawn once, by stills())
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+const loop=n=>{document.querySelectorAll('canvas.sg').forEach(c=>{const b=c.getBoundingClientRect();if(!b.width||b.bottom<0||b.top>innerHeight)return;c.t0??=n;SIGNER.draw(c,c.dataset.u,(n-c.t0)/1000*$('rspd').value*(calm.matches?.5:.7),calm.matches,true,!!c.dataset.neg&&!calm.matches)});requestAnimationFrame(loop)};
+// follow the calendar: if the date changes while the page is open, move to the new day
+const tick=()=>{const n=real();if(n==off)return;const was=day==today;off=n;today=Math.max(0,n);if(was)day=today;count();days();if(was&&!rOn&&(tab=='learn'||tab=='run'))go(tab)};
+setInterval(tick,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+count();days();tabs();learn();requestAnimationFrame(loop);
+(async()=>{try{const a=await window.claude?.use?.('sample');if(!a)return;try{const l=await a.limits();web=!!l.webSearch;pics=!!l.images}catch(e){}ask=a;redo();if(tab=='spell')autoNext(1500)}catch(e){}})();
+}</script></body></html>

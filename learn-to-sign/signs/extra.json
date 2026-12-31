@@ -1,0 +1,15 @@
+{
+  "lessons": [
+    {
+      "title": "Handy little words",
+      "signs": [
+        {"id": "now", "word": "Now", "how": "Both hands palm up in front of you, thumbs and little fingers out. Drop them down once and stop.", "steps": [[["Y",-24,8,46,"p",[0,0.1,1],"u"],"m",0.45],[["Y",-24,-18,46,"p",[0,0.1,1],"u"],"m",0.35]]},
+        {"id": "this", "word": "This", "how": "Touch your index fingertip to your other open palm. If the thing is in front of you, just point at it.", "steps": [[["one",12,10,48,"i",[0.35,-0.9,-0.1],"b"],["flat",14,-26,42,"p",[-0.5,0,0.9],"u"],0.45],[["one",14,-18,46,"i",[0.35,-0.9,-0.1],"b"],["flat",14,-26,42,"p",[-0.5,0,0.9],"u"],0.4]]},
+        {"id": "that", "word": "That", "how": "Thumb and little finger out, palm down. Drop that hand onto your other open palm.", "steps": [[["Y",8,12,50,"p",[0.5,0.1,0.85],"d"],["flat",14,-26,42,"p",[-0.5,0,0.9],"u"],0.45],[["Y",12,-12,48,"p",[0.5,0,0.85],"d"],["flat",14,-26,42,"p",[-0.5,0,0.9],"u"],0.35]]},
+        {"id": "eat", "word": "Eat", "how": "Pinch your fingertips to your thumb and tap them to your mouth, twice.", "steps": [[["O",-4,32,46,"t",[0.35,0.7,-0.6],[0,-0.6,-0.7]],0,0.28],[["O",-1,38,30,"t",[0.35,0.7,-0.6],[0,-0.6,-0.7]],0,0.22],[["O",-4,32,46,"t",[0.35,0.7,-0.6],[0,-0.6,-0.7]],0,0.28],[["O",-1,38,30,"t",[0.35,0.7,-0.6],[0,-0.6,-0.7]],0,0.22]]},
+        {"id": "book", "word": "Book", "how": "Put your palms together, then open them like a book. Keep the little-finger edges touching.", "steps": [[["flat",-5,-10,50,"p",[0.05,0.25,1],"l"],"m",0.5],[["flat",-15,-16,50,"p",[0.05,0.25,1],[0.25,1,0]],"m",0.6]]},
+        {"id": "play", "word": "Play", "how": "Thumbs and little fingers out on both hands. Shake them a few times by twisting your wrists.", "steps": [[["Y",-26,2,46,"p",[0.2,1,0.1],[0.65,0,-0.75]],"m",0.24],[["Y",-26,2,46,"p",[-0.1,1,0.1],[-0.35,0,-0.95]],"m",0.24],[["Y",-26,2,46,"p",[0.2,1,0.1],[0.65,0,-0.75]],"m",0.24],[["Y",-26,2,46,"p",[-0.1,1,0.1],[-0.35,0,-0.95]],"m",0.24]]}
+      ]
+    }
+  ]
+}
