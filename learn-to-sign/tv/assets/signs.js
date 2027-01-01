@@ -172,12 +172,13 @@ const G={
 'w/welcome':[[['flat',-44,2,58,'p',[-.1,.1,1],'u'],0,.5],[['flat',-10,-16,38,'p',[.9,0,.4],'u'],0,.65]]};
 const WH=['w/when','w/what','w/who','w/where','w/why','h/how','h/how-many'],SM=['h/hey','y/yes','n/nice','h/happy','l/love','l/like','g/good','f/fine','t/thankyou','f/friend','b/baby','w/welcome'],FR=['c/cry','a/angry','h/hurt','s/sad','s/sorry','b/bad','d/dont-like','n/no','d/dont-know','d/dont-want','n/not'];
 const REST=['flat',-50,-104,4,'p','d','l'];
-const cache={},comp=u=>cache[u]||(cache[u]=(()=>{let t=0;const ks=G[u].map((k,i)=>{t+=i?k[2]:0;const l=k[1]=='m'?mir(k[0]):k[1]||mir(REST);return{t,r:key(k[0],1),l:key(l,-1)}});return{ks,end:t,total:t+1.7}})());
+const paths=new Map,cache={},comp=u=>cache[u]||(cache[u]=(()=>{let t=0;const ks=G[u].map((k,i)=>{t+=i?k[2]:0;const l=k[1]=='m'?mir(k[0]):k[1]||mir(REST);return{t,r:key(k[0],1),l:key(l,-1)}});return{ks,end:t,total:t+1.7}})());
 const ROUND=['p/please','s/sorry','s/sign','h/hearing','h/here','y/year'];
 const pose=(u,t,still)=>{const c=comp(u),ks=c.ks;t%=c.total;t=Math.max(0,t-.45);let a=ks.at(-1),b=ks[0],p=0;if(t<c.end){let i=0;while(ks[i+1].t<=t)i++;a=ks[i];b=ks[i+1];p=(t-a.t)/(b.t-a.t)}else if(t>c.end+.8)p=(t-c.end-.8)/.45;if(still)p=0;const rd=ROUND.includes(u)&&t<c.end&&!still,ia=ks.indexOf(a),n1=ks.length-1;if(!rd)p=p*p*(3-2*p);
 // circles glide: a curve through the neighbouring steps instead of straight lines
 const cat=(sd)=>{const w=i=>ks[((i%n1)+n1)%n1][sd].w,[A,B,C,D]=[w(ia-1),w(ia),w(ia+1),w(ia+2)];return B.map((v,i)=>.5*(2*v+(C[i]-A[i])*p+(2*A[i]-5*v+4*C[i]-D[i])*p*p+(3*v-A[i]-3*C[i]+D[i])*p*p*p))};
 const h=(x,y,side)=>joints(rd?cat(side>0?'r':'l'):mixv(x.w,y.w,p),slerp(x.q,y.q,p),mixs(x.s,y.s,p),side);return{r:h(a.r,b.r,1),l:h(a.l,b.l,-1)}};
+const rest=(u,t)=>{const c=comp(u),m=t%c.total-.45;return m<0?'start':m>c.end+.3&&m<c.end+.8?'end':''};
 const YA=.3,PI=.24;const draw=(cv,u,t,still,arrow=true,neg=false)=>{const hx=neg?(arrow?Math.sin(t*7)*8:7):0;const g=cv.getContext('2d'),W=cv.width,k=W/196;g.setTransform(k,0,0,k,W/2-2*k,cv.height*.6);g.clearRect(-200,-300,400,600);g.lineCap=g.lineJoin='round';
 const Z=p=>p[2]*Math.cos(YA)-p[0]*Math.sin(YA),P=p=>{const z=Z(p),s=1+z/480;return[(p[0]*Math.cos(YA)+p[2]*Math.sin(YA))*s,-(p[1]*Math.cos(PI)-z*Math.sin(PI))*s,s]};
 const zoom=u.startsWith('num/');if(zoom){const q=W/118,c=P([-26,14,46]);g.setTransform(q,0,0,q,W/2-c[0]*q,cv.height*.46-c[1]*q)}
@@ -203,11 +204,11 @@ if(u=='d/dog'&&J.r.fin[1][3]&&(()=>{const m=(t%comp(u).total)-.45,k=comp(u).ks;r
 if(neg){const a=[[-20,98,20],[-10,101,24],[0,102,25],[10,101,24],[20,98,20]].map(P);[[5.5,'#fff'],[2.6,'#d1003f']].forEach(([w,c])=>{g.strokeStyle=g.fillStyle=c;g.lineWidth=w;g.beginPath();a.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();[[a[0],-1],[a[4],1]].forEach(([p,o])=>{g.beginPath();g.moveTo(p[0]+o*7,p[1]+2);g.lineTo(p[0]-o*1,p[1]-5);g.lineTo(p[0]-o*1,p[1]+6);g.closePath();g.fill();if(w>5)g.stroke()})})}
 // arrows: the path each hand travels; a repeated movement gets a head at both ends
 if(!arrow||zoom||u=='y/you'||u=='d/dog'||u=='h/how')return;const cc=comp(u),K=cc.ks,same=(a,b)=>JSON.stringify(a)==JSON.stringify(b),now=(t%cc.total)-.45,rep=K.length>3&&(K.length==4||now<K[3].t)&&same(K[0].r,K[2].r)&&same(K[1].r,K[3].r),round=ROUND.includes(u),noisy=round||u=='s/spell'||u=='h/how';let from=0,stop=cc.end;if(rep)stop=K[1].t;else if(!noisy){const m=now;let i=0;while(i<K.length-2&&K[i+1].t<=m)i++;if(m>cc.end+.3)return;from=K[i].t;stop=K[i+1].t}
-['r','l'].forEach(sd=>{let N=26,pt=[];for(let i=0;i<=N;i++){const h=pose(u,.45+from+(stop-from)*i/N*.999)[sd];pt.push(P(noisy?h.at(16,0,0):h.fin[1][3]))}
-let L=0;for(let i=1;i<=N;i++)L+=Math.hypot(pt[i][0]-pt[i-1][0],pt[i][1]-pt[i-1][1]);if(L<9)return;
+['r','l'].forEach(sd=>{const ck=u+'|'+sd+'|'+from+'|'+stop;let pt=paths.get(ck),N;if(pt===undefined){pt=(()=>{N=26;let pt=[];for(let i=0;i<=N;i++){const h=pose(u,.45+from+(stop-from)*i/N*.999)[sd];pt.push(P(noisy?h.at(16,0,0):h.fin[1][3]))}
+let L=0;for(let i=1;i<=N;i++)L+=Math.hypot(pt[i][0]-pt[i-1][0],pt[i][1]-pt[i-1][1]);if(L<9)return null;
 const loop=round;if(loop){const turn=K.length>7?.5:1;N=Math.round(N*.82*turn);pt=pt.slice(0,N+1)}
 const xs=pt.map(p=>p[0]),ys=pt.map(p=>p[1]),mx=(Math.min(...xs)+Math.max(...xs))/2,my=(Math.min(...ys)+Math.max(...ys))/2,ext=Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys)),want=loop?32:26;if(ext<want)pt=pt.map(p=>[mx+(p[0]-mx)*want/ext,my+(p[1]-my)*want/ext]);
-if(u=='d/dollar')pt=pt.map(p=>[p[0]-6,p[1]+27]);const c=sd=='r'?'#d1003f':'#0a4fa3',path=(w,col)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();pt.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke()};
+if(u=='d/dollar')pt=pt.map(p=>[p[0]-6,p[1]+27]);return pt})();paths.set(ck,pt)}if(!pt)return;N=pt.length-1;const c=sd=='r'?'#d1003f':'#0a4fa3',path=(w,col)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();pt.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke()};
 const head=(a,b,grow,col)=>{const an=Math.atan2(a[1]-b[1],a[0]-b[0]),q=(d,o)=>[a[0]+Math.cos(an)*d-Math.sin(an)*o,a[1]+Math.sin(an)*d+Math.cos(an)*o];g.fillStyle=g.strokeStyle=col;g.lineWidth=grow;g.beginPath();[q(7,0),q(-2,5.5),q(-2,-5.5)].forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fill();if(grow)g.stroke()};
 const far=(e,st)=>{let i=e;while(i+st>=0&&i+st<=N&&Math.hypot(pt[i][0]-pt[e][0],pt[i][1]-pt[e][1])<5)i+=st;return pt[i]};
 path(6,'#fff');head(pt[N],far(N,-1),4,'#fff');if(rep&&u!='d/dollar')head(pt[0],far(0,1),4,'#fff');path(2.8,c);head(pt[N],far(N,-1),0,c);if(rep&&u!='d/dollar')head(pt[0],far(0,1),0,c)})};
@@ -217,7 +218,7 @@ const rotZ=n=>n[2]*Math.cos(YA)-n[0]*Math.sin(YA)+n[1]*.25;
 // signs drafted at run time: check every value before it can reach the drawing code
 const okDir=v=>typeof v=='string'?/^[udfblr]{1,3}$/.test(v)&&len([...v].reduce((a,c)=>add(a,AX[c]),[0,0,0]))>.1:Array.isArray(v)&&v.length==3&&v.every(Number.isFinite)&&len(v)>.1;
 const okHand=h=>Array.isArray(h)&&h.length==7&&Object.hasOwn(H,h[0])&&h.slice(1,4).every(Number.isFinite)&&Math.abs(h[1])<=75&&h[2]>=-60&&h[2]<=100&&h[3]>=8&&h[3]<=90&&['t','i','h','p','w'].includes(h[4])&&okDir(h[5])&&okDir(h[6])&&Math.abs(dot(dir(h[5]),dir(h[6])))<.9;
-const add_=(u,st)=>{if(!Array.isArray(st)||st.length<2||st.length>8||!st.every(k=>Array.isArray(k)&&k.length==3&&okHand(k[0])&&(k[1]===0||k[1]=='m'||okHand(k[1]))&&Number.isFinite(k[2])&&k[2]>=.1&&k[2]<=2))return false;G[u]=st;delete cache[u];return true};
+const add_=(u,st)=>{if(!Array.isArray(st)||st.length<2||st.length>8||!st.every(k=>Array.isArray(k)&&k.length==3&&okHand(k[0])&&(k[1]===0||k[1]=='m'||okHand(k[1]))&&Number.isFinite(k[2])&&k[2]>=.1&&k[2]<=2))return false;G[u]=st;delete cache[u];paths.clear();return true};
 // ---- numbers 0 to 999, built from digit shapes
 const T4=[[4,7,4],[12,3,8],[17,-2,8]],tch=(x,y,z)=>[[4,7,4],[12.5,(7+y)/2,z*.7],[x,y,z]];Object.assign(TH,{zero:[[4,7,4],[8,7,13],[16.5,4,20]],four:T4,six:tch(19,-7,16),sev:tch(24,-2.5,20),eig:tch(25,2.5,20)});
 const all4=(c,t,s)=>sh(c,c,c,c,t,s),NB=[72,8,5];
@@ -239,4 +240,4 @@ const h=n/100|0,rest=n%100;G[u]=h?[...seq([o('N'+h,-18),.4,.2],[o('C',-24,0,[.5,
 const dig=d=>{const u='num/d'+d;if(!G[u]){const k=['N'+d,-26,0,46,'p','u',d?'f':[.9,0,.42]];G[u]=[[k,0,.4],[k,0,.4]]}return u};
 // $1 to $9: the number, palm out, twisted to face the signer
 const usd=d=>{const u='num/usd'+d;if(!G[u]){const k=n=>['N'+d,-26,0,46,'p','u',n];G[u]=[[k([.3,0,.95]),0,.4],[k([.3,0,.95]),0,.4],[k('b'),0,.28],[k('b'),0,.4]]}return u};
-return{draw,steps,num,dig,usd,add:add_,shapes:Object.keys(H),has:u=>!!G[u],G,time:u=>comp(u)}})();
+return{rest,draw,steps,num,dig,usd,add:add_,shapes:Object.keys(H),has:u=>!!G[u],G,time:u=>comp(u)}})();
