@@ -17,6 +17,7 @@ button:focus{outline:0;background:#fff;color:var(--dark);border-color:var(--hot)
 #play{display:grid;grid-template-columns:auto 1fr;gap:4vw;background:var(--panel);color:var(--dark);align-items:center}
 #pic{width:86vh;height:86vh;display:grid;place-items:center;position:relative}#pic canvas,#pic svg{width:86vh;height:86vh}#pic p{position:absolute;font-size:5vh;font-weight:700;text-align:center}
 .side{display:flex;flex-direction:column;height:86vh}.side .n{font-size:2.9vh;font-weight:500}.side h1{font-size:10vh;overflow-wrap:break-word;margin:1vh 0 2vh}.side.long h1{font-size:7vh}.side .how{font-size:3.7vh}
+.brow{display:flex;align-items:center;gap:1.6vh;margin-top:2vh;font-weight:700;line-height:1.2}.brow small{display:block;font-weight:400;font-size:2.8vh}.bi{width:8vh;height:5.2vh;flex:none}
 .poses{display:flex;gap:1.6vh;margin-top:2.5vh}.poses canvas{width:19vh;height:19vh;background:#ffe39a;border-radius:1.6vh}
 .bar{overflow:hidden;margin-top:auto;height:1.2vh;border-radius:1vh;background:#e5a900}.bar i{display:block;height:100%;transform:scaleX(0);transform-origin:0 0;border-radius:1vh;background:var(--dark)}.keys{white-space:pre;margin-top:1.6vh;font-size:2.8vh;font-weight:500}
 .hid{visibility:hidden}.hand{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.hand .f{fill:var(--panel)}.hand .m{stroke:#d1003f;stroke-width:2.4}.hand .h{fill:#d1003f;stroke:none}
@@ -24,7 +25,7 @@ button:focus{outline:0;background:#fff;color:var(--dark);border-color:var(--hot)
 #list{overflow:hidden;display:flex;flex-direction:column;gap:2.5vh}#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1.6vh;overflow-y:auto;padding:1vh;scrollbar-width:none}#grid.two{grid-template-columns:1fr 1fr}#grid button{padding:1.8vh 1.6vh;font-size:3.1vh}
 </style></head><body>
 <div class="screen" id="home"><div class="hero"><h1>Learn to sign</h1><p id="day"></p><canvas id="demo" width="480" height="480"></canvas></div><div class="menu" id="menu"></div></div>
-<div class="screen" id="play" hidden><div id="pic"></div><div class="side" id="side"><p class="n" id="num"></p><h1 id="word"></h1><p class="how" id="how"></p><div class="poses" id="poses"></div><div class="bar"><i id="fill"></i></div><p class="keys" id="keys"></p></div></div>
+<div class="screen" id="play" hidden><div id="pic"></div><div class="side" id="side"><p class="n" id="num"></p><h1 id="word"></h1><p class="how" id="how"></p><div class="brow" id="brow"></div><div class="poses" id="poses"></div><div class="bar"><i id="fill"></i></div><p class="keys" id="keys"></p></div></div>
 <div class="screen" id="list" hidden><h2 id="ltitle">All words</h2><div id="grid"></div></div>
 <script>if(!Array.prototype.at)Array.prototype.at=function(i){return this[i<0?this.length+i:i]};if(!Object.hasOwn)Object.hasOwn=(o,k)=>Object.prototype.hasOwnProperty.call(o,k)</script><script src="hands.js"></script><script src="signs.js"></script><script src="data.js"></script>
 <script>{
@@ -44,7 +45,7 @@ let S=buildAll(),WORDS=S.filter(s=>!s.n);
 const FEED='https://raw.githubusercontent.com/troylairson/catchall/main/learn-to-sign/signs/extra.json',BASE=PLAN.length;
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const useFeed=f=>{if(!f||!Array.isArray(f.lessons))return false;PLAN.length=BASE;let got=0;
-f.lessons.slice(0,200).forEach(l=>{if(!l||typeof l.title!='string'||!Array.isArray(l.signs))return;const w=l.signs.slice(0,40).filter(x=>x&&typeof x.word=='string'&&typeof x.how=='string'&&/^[a-z0-9-]{1,40}$/.test(x.id)&&SIGNER.add('x/'+x.id,x.steps)).map(x=>({t:x.word.slice(0,40),u:'x/'+x.id,h:esc(x.how.slice(0,320)),x:true}));if(!w.length)return;
+f.lessons.slice(0,200).forEach(l=>{if(!l||typeof l.title!='string'||!Array.isArray(l.signs))return;const w=l.signs.slice(0,40).filter(x=>x&&typeof x.word=='string'&&typeof x.how=='string'&&/^[a-z0-9-]{1,40}$/.test(x.id)&&SIGNER.add('x/'+x.id,x.steps)).map(x=>({t:x.word.slice(0,40),u:'x/'+x.id,h:esc(x.how.slice(0,320)),x:true,b:SIGNER.setBrow('x/'+x.id,x.brows)}));if(!w.length)return;
 // a new lesson gets the next free day, or tomorrow for someone already past the course
 if(!Number.isInteger(st.xd[l.title]))st.xd[l.title]=Math.max(BASE,today()+1,...Object.values(st.xd).map(d=>d+1));PLAN[st.xd[l.title]]=[esc(l.title.slice(0,60)),[],null,w];got+=w.length});
 S=buildAll();WORDS=S.filter(s=>!s.n);save();return got>0};
@@ -75,7 +76,8 @@ let Q=[],i=0,on=true,test=false,t=0,seen=false,loopAll=true;
 const play=(q,o={})=>{Q=q;i=o.at||0;test=!!o.test;on=o.on!==false;back=o.back||'home';loopAll=o.loop!==false;show('play');document.activeElement&&document.activeElement.blur();card()};
 const card=()=>{const c=Q[i];t=0;seen=!test;$('num').textContent=`${i+1} of ${Q.length}`;$('word').textContent=c.t;$('side').classList.toggle('long',c.t.length>9);face()};
 const big=document.createElement('canvas');big.id='big';let todo=[];
-const face=()=>{const c=Q[i];todo=[];drawn='';if(seen&&!c.l){size();big.t0=0;if(big.parentNode!=$('pic')){$('pic').textContent='';$('pic').append(big)}}else $('pic').innerHTML=!seen?'<p>Sign it now</p>':handSvg(c.l);$('how').innerHTML=c.h;$('how').classList.toggle('hid',!seen);
+const browRow=u=>{const b=SIGNER.brow(u);return `${SIGNER.browIcon(b)}<span>Eyebrows ${b}<small>${u=='a/angry'?'Look angry while you sign it':b=='down'?'It asks a question':b=='up'?'For a yes or no question':'Up if you ask it as a yes or no question'}</small></span>`};
+const face=()=>{const c=Q[i];todo=[];drawn='';if(seen&&!c.l){size();big.t0=0;if(big.parentNode!=$('pic')){$('pic').textContent='';$('pic').append(big)}}else $('pic').innerHTML=!seen?'<p>Sign it now</p>':handSvg(c.l);$('how').innerHTML=c.h;$('how').classList.toggle('hid',!seen);$('brow').innerHTML=c.l||c.n?'':browRow(c.u);$('brow').classList.toggle('hid',!seen);
 const p=$('poses');p.innerHTML='';p.classList.toggle('hid',!seen);if(!c.l){const s=SIGNER.steps(c.u);if(s.length>1)s.forEach(x=>{const k=document.createElement('canvas');k.width=k.height=208;p.append(k);todo.push(()=>SIGNER.draw(k,c.u,x,false,false))})}keys()};
 const keys=()=>{$('keys').textContent=`${on?'OK: pause':'OK: play'}   ◀ ▶ change   ${test&&!seen?'▼ show the sign   ':''}Back: exit`};
 const step=n=>{i+=n;if(i<0)i=Q.length-1;if(i>=Q.length){i=0;if(test||loopAll=='mix')Q=shuf(Q)}card()};

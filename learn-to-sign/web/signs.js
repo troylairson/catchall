@@ -171,6 +171,12 @@ const G={
 'e/excuse':twice([['bent',6,-14,42,'p',[.7,0,.7],'d'],PU(),.32],[['bent',2,-14,62,'p',[.7,0,.7],'d'],PU(),.32]),
 'w/welcome':[[['flat',-44,2,58,'p',[-.1,.1,1],'u'],0,.5],[['flat',-10,-16,38,'p',[.9,0,.4],'u'],0,.65]]};
 const WH=['w/when','w/what','w/who','w/where','w/why','h/how','h/how-many'],SM=['h/hey','y/yes','n/nice','h/happy','l/love','l/like','g/good','f/fine','t/thankyou','f/friend','b/baby','w/welcome'],FR=['c/cry','a/angry','h/hurt','s/sad','s/sorry','b/bad','d/dont-like','n/no','d/dont-know','d/dont-want','n/not'];
+// ---- eyebrows: part of the grammar. Down for question words, up for yes or no questions, otherwise relaxed.
+const BROW={'a/angry':'down'},brow=u=>BROW[u]||(WH.includes(u)||/^x\/(who|whose|whom|what|which|where|when|why|how)(-|$)/.test(u)?'down':'relaxed');
+const setBrow=(u,v)=>{if(['up','down','relaxed'].includes(v))BROW[u]=v;else delete BROW[u]};
+// the same for a whole sentence, from its signs and its English
+const ask=(signs,eng='')=>!/\?/.test(signs+eng)?'relaxed':/\b(who|whose|what|what's|which|where|when|why|how)\b/i.test(signs+' '+eng)?'down':'up';
+const browIcon=b=>`<svg class="bi" viewBox="0 0 40 26" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"><path d="${{up:'M5 8Q11 1 17 6M23 6Q29 1 35 8',down:'M5 7L17 13M35 7L23 13',relaxed:'M5 10H17M23 10H35'}[b]}"/></g><circle cx="11" cy="21" r="3.2" fill="currentColor"/><circle cx="29" cy="21" r="3.2" fill="currentColor"/></svg>`;
 const REST=['flat',-50,-104,4,'p','d','l'];
 const paths=new Map,cache={},comp=u=>cache[u]||(cache[u]=(()=>{let t=0;const ks=G[u].map((k,i)=>{t+=i?k[2]:0;const l=k[1]=='m'?mir(k[0]):k[1]||mir(REST);return{t,r:key(k[0],1),l:key(l,-1)}});return{ks,end:t,total:t+1.7}})());
 const ROUND=['p/please','s/sorry','s/sign','h/hearing','h/here','y/year'];
@@ -189,7 +195,7 @@ const SK='#b06a43',PM='#e0a27c',OL='#3d1a0e',SH='#5b2f78',SD='#3f1d56';
 g.fillStyle=SH;g.beginPath();[[-44,8,0],[-38,-100,0],[38,-100,0],[44,8,0],[14,16,0],[-14,16,0]].forEach((p,i)=>{const q=P(p);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});g.fill();
 el([0,58,-10],33,38,'#2b140c');line([[0,34,0],[0,10,2]],18,'#94552f');el([0,13,4],13,5,'#94552f');el([0,56,4],26.5,33,SK);el([-27,56,-2],4,7,SK);
 g.save();const top=P([0,56,4]);g.beginPath();g.ellipse(top[0],top[1],27,33.5,0,0,7);g.clip();el([0,98,6],38,20,'#2b140c');g.restore();
-[-10,10].forEach(x=>{el([x+hx,60,25],2.7,3.3,'#24100a');const d=WH.includes(u)||neg?1:0,o=Math.sign(x);line([[x-5+hx,69-d*(o<0?1.5:3.6),25],[x+5+hx,69-d*(o<0?3.6:1.5),25]],2.4,'#24100a')});
+[-10,10].forEach(x=>{el([x+hx,60,25],2.7,3.3,'#24100a');const b=brow(u),o=Math.sign(x),y=i=>b=='down'?(i==o?69.3:66):b=='up'?(i==o?73:75):69;line([[x-5.5+hx,y(-1),25],[x+5.5+hx,y(1),25]],2.7,'#24100a')});
 line([[hx,56,29],[1+hx*1.2,50,31],[-1.5+hx*1.2,49.5,30]],1.6,'#7d4324');const c=neg?3:SM.includes(u)?-3.5:FR.includes(u)?3:0;g.strokeStyle='#5e2216';g.lineWidth=2.4;g.beginPath();const m1=P([-7+hx,41,26]),m2=P([7+hx,41,26]),mc=P([hx,41+c*1.6,28]);g.moveTo(m1[0],m1[1]);g.quadraticCurveTo(mc[0],mc[1],m2[0],m2[1]);g.stroke();
 // arms and hands
 const J=pose(u,t,still),items=[];[[J.r,-1],[J.l,1]].forEach(([h,o])=>{const HC=o<0?'#f58a1f':'#3b86d8',HP=o<0?'#ffc98a':'#b5d8fb',OL=o<0?'#5a2500':'#0c2c52';const S=[42*o,0,0],a=52,b=52;let v=add(h.w,S,-1),d=Math.min(len(v),a+b-1);const e=nm(v);let pole=[o*.7,-1,-.25];pole=nm(add(pole,e,-dot(pole,e)));const ca=(a*a+d*d-b*b)/(2*a*d),E=add(add(S,e,a*ca),pole,a*Math.sqrt(Math.max(0,1-ca*ca)));
@@ -240,4 +246,4 @@ const h=n/100|0,rest=n%100;G[u]=h?[...seq([o('N'+h,-18),.4,.2],[o('C',-24,0,[.5,
 const dig=d=>{const u='num/d'+d;if(!G[u]){const k=['N'+d,-26,0,46,'p','u',d?'f':[.9,0,.42]];G[u]=[[k,0,.4],[k,0,.4]]}return u};
 // $1 to $9: the number, palm out, twisted to face the signer
 const usd=d=>{const u='num/usd'+d;if(!G[u]){const k=n=>['N'+d,-26,0,46,'p','u',n];G[u]=[[k([.3,0,.95]),0,.4],[k([.3,0,.95]),0,.4],[k('b'),0,.28],[k('b'),0,.4]]}return u};
-return{rest,draw,steps,num,dig,usd,add:add_,shapes:Object.keys(H),has:u=>!!G[u],G,time:u=>comp(u)}})();
+return{rest,brow,setBrow,ask,browIcon,draw,steps,num,dig,usd,add:add_,shapes:Object.keys(H),has:u=>!!G[u],G,time:u=>comp(u)}})();
