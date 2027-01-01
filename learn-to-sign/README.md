@@ -13,6 +13,8 @@ Add a lesson to the end of `signs/extra.json`, run `npm test`, and merge to `mai
 
 A step is `[right hand, left hand, seconds]`. The left hand can be `0` (not used) or `"m"` (mirrors the right). A hand is `[shape, x, y, z, part, fingers point, palm faces]`.
 
+A sign can also have `"brows": "up"`, `"down"` or `"relaxed"`. Without it, question words get down and everything else relaxed.
+
 ## Building the TV app
 
 `KEYSTORE=/path/to/tv.keystore KEYSTORE_PASS=... sh tv/build.sh`

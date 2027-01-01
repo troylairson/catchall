@@ -17,14 +17,15 @@ button:focus{outline:0;background:#fff;color:var(--dark);border-color:var(--hot)
 #play{display:grid;grid-template-columns:auto 1fr;gap:4vw;background:var(--panel);color:var(--dark);align-items:center}
 #pic{width:86vh;height:86vh;display:grid;place-items:center;position:relative}#pic canvas,#pic svg{width:86vh;height:86vh}#pic p{position:absolute;font-size:5vh;font-weight:700;text-align:center}
 .side{display:flex;flex-direction:column;height:86vh}.side .n{font-size:2.9vh;font-weight:500}.side h1{font-size:10vh;overflow-wrap:break-word;margin:1vh 0 2vh}.side.long h1{font-size:7vh}.side .how{font-size:3.7vh}
+.brow{display:flex;align-items:center;gap:1.6vh;margin-top:2vh;font-weight:700;line-height:1.2}.brow small{display:block;font-weight:400;font-size:2.8vh}.bi{width:8vh;height:5.2vh;flex:none}
 .poses{display:flex;gap:1.6vh;margin-top:2.5vh}.poses canvas{width:19vh;height:19vh;background:#ffe39a;border-radius:1.6vh}
-.bar{margin-top:auto;height:1.2vh;border-radius:1vh;background:#e5a900}.bar i{display:block;height:100%;width:0;border-radius:1vh;background:var(--dark)}.keys{white-space:pre;margin-top:1.6vh;font-size:2.8vh;font-weight:500}
+.bar{overflow:hidden;margin-top:auto;height:1.2vh;border-radius:1vh;background:#e5a900}.bar i{display:block;height:100%;transform:scaleX(0);transform-origin:0 0;border-radius:1vh;background:var(--dark)}.keys{white-space:pre;margin-top:1.6vh;font-size:2.8vh;font-weight:500}
 .hid{visibility:hidden}.hand{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.hand .f{fill:var(--panel)}.hand .m{stroke:#d1003f;stroke-width:2.4}.hand .h{fill:#d1003f;stroke:none}
 .left #pic canvas,.left #pic svg,.left .poses canvas,.left .hero canvas{transform:scaleX(-1)}
 #list{overflow:hidden;display:flex;flex-direction:column;gap:2.5vh}#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1.6vh;overflow-y:auto;padding:1vh;scrollbar-width:none}#grid.two{grid-template-columns:1fr 1fr}#grid button{padding:1.8vh 1.6vh;font-size:3.1vh}
 </style></head><body>
-<div class="screen" id="home"><div class="hero"><h1>Learn to sign</h1><p id="day"></p><canvas id="demo" width="640" height="640"></canvas></div><div class="menu" id="menu"></div></div>
-<div class="screen" id="play" hidden><div id="pic"></div><div class="side" id="side"><p class="n" id="num"></p><h1 id="word"></h1><p class="how" id="how"></p><div class="poses" id="poses"></div><div class="bar"><i id="fill"></i></div><p class="keys" id="keys"></p></div></div>
+<div class="screen" id="home"><div class="hero"><h1>Learn to sign</h1><p id="day"></p><canvas id="demo" width="480" height="480"></canvas></div><div class="menu" id="menu"></div></div>
+<div class="screen" id="play" hidden><div id="pic"></div><div class="side" id="side"><p class="n" id="num"></p><h1 id="word"></h1><p class="how" id="how"></p><div class="brow" id="brow"></div><div class="poses" id="poses"></div><div class="bar"><i id="fill"></i></div><p class="keys" id="keys"></p></div></div>
 <div class="screen" id="list" hidden><h2 id="ltitle">All words</h2><div id="grid"></div></div>
 <script>if(!Array.prototype.at)Array.prototype.at=function(i){return this[i<0?this.length+i:i]};if(!Object.hasOwn)Object.hasOwn=(o,k)=>Object.prototype.hasOwnProperty.call(o,k)</script><script src="hands.js"></script><script src="signs.js"></script><script src="data.js"></script>
 <script>{
@@ -44,7 +45,7 @@ let S=buildAll(),WORDS=S.filter(s=>!s.n);
 const FEED='https://raw.githubusercontent.com/troylairson/catchall/main/learn-to-sign/signs/extra.json',BASE=PLAN.length;
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const useFeed=f=>{if(!f||!Array.isArray(f.lessons))return false;PLAN.length=BASE;let got=0;
-f.lessons.slice(0,200).forEach(l=>{if(!l||typeof l.title!='string'||!Array.isArray(l.signs))return;const w=l.signs.slice(0,40).filter(x=>x&&typeof x.word=='string'&&typeof x.how=='string'&&/^[a-z0-9-]{1,40}$/.test(x.id)&&SIGNER.add('x/'+x.id,x.steps)).map(x=>({t:x.word.slice(0,40),u:'x/'+x.id,h:esc(x.how.slice(0,320)),x:true}));if(!w.length)return;
+f.lessons.slice(0,200).forEach(l=>{if(!l||typeof l.title!='string'||!Array.isArray(l.signs))return;const w=l.signs.slice(0,40).filter(x=>x&&typeof x.word=='string'&&typeof x.how=='string'&&/^[a-z0-9-]{1,40}$/.test(x.id)&&SIGNER.add('x/'+x.id,x.steps)).map(x=>({t:x.word.slice(0,40),u:'x/'+x.id,h:esc(x.how.slice(0,320)),x:true,b:SIGNER.setBrow('x/'+x.id,x.brows)}));if(!w.length)return;
 // a new lesson gets the next free day, or tomorrow for someone already past the course
 if(!Number.isInteger(st.xd[l.title]))st.xd[l.title]=Math.max(BASE,today()+1,...Object.values(st.xd).map(d=>d+1));PLAN[st.xd[l.title]]=[esc(l.title.slice(0,60)),[],null,w];got+=w.length});
 S=buildAll();WORDS=S.filter(s=>!s.n);save();return got>0};
@@ -62,7 +63,7 @@ const nums=()=>[...Array.from({length:31},(_,i)=>i),40,50,60,70,80,90,100].map(n
 const handSvg=k=>{const v=HANDS[k],up=k=='J';return `<svg class="hand" viewBox="${v[0]}">`+v.slice(1).map(d=>{if(d[0]=='*')return `<path class="f" d="${d.slice(1)}"/>`;if(d[0]!='>')return `<path d="${d}"/>`;const n=d.match(/[\d.]+/g).map(Number),x=n[n.length-2],y=n[n.length-1];return `<path class="m" d="${d.slice(1)}"/><path class="h" d="${up?`M${x-5} ${y+1}L${x+5} ${y+1}L${x} ${y-7}Z`:`M${x+1} ${y-5}L${x+1} ${y+5}L${x-7} ${y}Z`}"/>`}).join('')+'</svg>'};
 try{useFeed(JSON.parse(localStorage.getItem('tvfeed')||'null'))}catch(e){}
 // ---- screens
-let screen='home',back='home';const show=s=>{screen=s;['home','play','list'].forEach(i=>$(i).hidden=i!=s);awake(s=='play')};
+let screen='home',back='home';const show=s=>{screen=s;drawn='';['home','play','list'].forEach(i=>$(i).hidden=i!=s);awake(s=='play')};
 const awake=v=>{try{window.TV&&TV.awake(v)}catch(e){}};
 const MENU=[['today',()=>`${PLAN[today()]?PLAN[today()][2]?"Today's numbers":"Today's signs":"Today's mix"}<small>${lesson().length}${PLAN[today()]&&PLAN[today()][2]?' numbers':' signs'}, playing one after another</small>`,'wide'],['sofar',()=>`Everything so far<small>${sofar().length} signs, shuffled</small>`],['test',()=>'Test me<small>The word first, then the sign</small>'],['abc',()=>'Alphabet<small>All 26 letters</small>'],['nums',()=>'Numbers<small>0 to 30, and tens to 100</small>'],['list',()=>'All words<small>Pick any sign</small>'],['days',()=>`Change day<small>Now on day ${today()+1}. Skip ahead or start over</small>`],['left',()=>`Left-handed: ${st.left?'on':'off'}<small>Flips every picture</small>`],['sec',()=>`Each sign: ${st.sec} seconds<small>Press to change</small>`],['fresh',()=>{const n=WORDS.filter(s=>s.x).length;return `New signs${n?`: ${n}`:''}<small>${n?'Added since the app was made':'None yet. Checks when online'}</small>`}],['slow',()=>`Signer speed: ${st.slow?'slow':'normal'}<small>Press to change</small>`]];
 let focusId='today';
@@ -74,8 +75,10 @@ const days=()=>{$('ltitle').textContent='Which day are you on?';$('grid').classN
 let Q=[],i=0,on=true,test=false,t=0,seen=false,loopAll=true;
 const play=(q,o={})=>{Q=q;i=o.at||0;test=!!o.test;on=o.on!==false;back=o.back||'home';loopAll=o.loop!==false;show('play');document.activeElement&&document.activeElement.blur();card()};
 const card=()=>{const c=Q[i];t=0;seen=!test;$('num').textContent=`${i+1} of ${Q.length}`;$('word').textContent=c.t;$('side').classList.toggle('long',c.t.length>9);face()};
-const face=()=>{const c=Q[i];$('pic').innerHTML=!seen?'<p>Sign it now</p>':c.l?handSvg(c.l):'<canvas width="1000" height="1000" id="big"></canvas>';$('how').innerHTML=c.h;$('how').classList.toggle('hid',!seen);
-const p=$('poses');p.innerHTML='';p.classList.toggle('hid',!seen);if(!c.l){const s=SIGNER.steps(c.u);if(s.length>1)s.forEach(x=>{const k=document.createElement('canvas');k.width=k.height=260;SIGNER.draw(k,c.u,x,false,false);p.append(k)})}keys()};
+const big=document.createElement('canvas');big.id='big';let todo=[];
+const browRow=u=>{const b=SIGNER.brow(u);return `${SIGNER.browIcon(b)}<span>Eyebrows ${b}<small>${u=='a/angry'?'Look angry while you sign it':b=='down'?'It asks a question':b=='up'?'For a yes or no question':'Up if you ask it as a yes or no question'}</small></span>`};
+const face=()=>{const c=Q[i];todo=[];drawn='';if(seen&&!c.l){size();big.t0=0;if(big.parentNode!=$('pic')){$('pic').textContent='';$('pic').append(big)}}else $('pic').innerHTML=!seen?'<p>Sign it now</p>':handSvg(c.l);$('how').innerHTML=c.h;$('how').classList.toggle('hid',!seen);$('brow').innerHTML=c.l||c.n?'':browRow(c.u);$('brow').classList.toggle('hid',!seen);
+const p=$('poses');p.innerHTML='';p.classList.toggle('hid',!seen);if(!c.l){const s=SIGNER.steps(c.u);if(s.length>1)s.forEach(x=>{const k=document.createElement('canvas');k.width=k.height=208;p.append(k);todo.push(()=>SIGNER.draw(k,c.u,x,false,false))})}keys()};
 const keys=()=>{$('keys').textContent=`${on?'OK: pause':'OK: play'}   ◀ ▶ change   ${test&&!seen?'▼ show the sign   ':''}Back: exit`};
 const step=n=>{i+=n;if(i<0)i=Q.length-1;if(i>=Q.length){i=0;if(test||loopAll=='mix')Q=shuf(Q)}card()};
 const pick={today:()=>play(lesson()),sofar:()=>{loopAll='mix';play(shuf(sofar()),{loop:'mix'})},test:()=>play(shuf(sofar()),{test:true}),abc:()=>play(letters()),nums:()=>play(nums()),list:()=>list(),days:()=>days(),fresh:()=>{const w=WORDS.filter(s=>s.x);w.length?play([...w].reverse()):refresh()},left:()=>{st.left=!st.left;save();home()},sec:()=>{const a=[5,8,10,15,20];st.sec=a[(a.indexOf(st.sec)+1)%a.length];save();home()},slow:()=>{st.slow=!st.slow;save();home()}};
@@ -90,9 +93,19 @@ document.addEventListener('keydown',e=>{const k=e.key;if(k=='Escape'||k=='Backsp
 if(screen=='play'){if(k=='ArrowRight'||k=='ArrowLeft')step(k=='ArrowRight'?1:-1);else if(k=='Enter'||k==' '){if(!e.repeat){on=!on;keys()}}else if(k=='ArrowDown'&&!seen){seen=true;t=st.sec*.5;face()}else return;e.preventDefault();return}
 if(k.startsWith('Arrow')){e.preventDefault();move(k)}});
 // ---- drawing and time
-let last=0,demoAt=0,demoU=null,demoN=0;
-const tick=n=>{const dt=Math.min(.1,(n-last)/1000);last=n;if(screen=='play'){const c=Q[i];if(on)t+=dt;if(test&&!seen&&t>=st.sec*.5){seen=true;face()}if(t>=st.sec){step(1)}$('fill').style.width=Math.min(100,t/st.sec*100)+'%';const b=$('big');if(b&&Q[i].u){b.t0=b.t0||n;SIGNER.draw(b,Q[i].u,(n-b.t0)/1000*(st.slow?.4:.7))}}
-else if(screen=='home'){const w=lesson();if(!demoU||n-demoAt>6000){demoU=w[demoN++%w.length].u;demoAt=n}SIGNER.draw($('demo'),demoU,(n-demoAt)/1000*.7,false,false)}requestAnimationFrame(tick)};
+// TVs are slow, so: at most 30 pictures a second, none while nothing moves, and the remote always goes first.
+// If the TV still can't keep up, the picture gets smaller and the rate drops.
+const LEVELS=[[720,32],[560,48],[420,64]];let level=0,late=0,count=0,settle=0;
+const size=()=>{const w=LEVELS[level][0];if(big.width!=w){big.width=big.height=w}};
+let last=0,demoAt=0,demoU=null,demoN=0,shown=0,drew=false,drawn='',bar=-1,keyAt=-1e4;
+document.addEventListener('keydown',()=>{keyAt=performance.now()},true);
+const paint=(cv,u,t,arrow)=>{const r=SIGNER.rest(u,t),k=r&&u+r;if(k&&k==drawn)return false;drawn=k;SIGNER.draw(cv,u,t,false,arrow,false);return true};
+const pace=gap=>{if(!drew||last<settle)return;late+=gap;if(++count<24)return;if(late/count>42&&level<2){level++;size();drawn='';settle=last+800}late=count=0};
+const tick=n=>{requestAnimationFrame(tick);const gap=n-last,dt=Math.min(.5,gap/1000);last=n;pace(gap);drew=false;
+if(screen=='play'){if(on)t+=dt;if(test&&!seen&&t>=st.sec*.5){seen=true;face()}if(t>=st.sec)step(1);
+const f=Math.round(Math.min(1,t/st.sec)*60);if(f!=bar){bar=f;$('fill').style.transform=`scaleX(${f/60})`}
+if(big.t0&&todo.length)todo.shift()();else if(big.parentNode&&Q[i].u&&seen&&(!big.t0||n-shown>=LEVELS[level][1]-6)){if(!big.t0){big.t0=n;settle=n+500}shown=n;drew=paint(big,Q[i].u,(n-big.t0)/1000*(st.slow?.4:.7),true)}}
+else if(screen=='home'&&n-keyAt>500&&n-shown>=LEVELS[level][1]+16){shown=n;if(!demoU||n-demoAt>6000){const w=lesson();demoU=w[demoN++%w.length].u;demoAt=n}drew=paint($('demo'),demoU,(n-demoAt)/1000*.7,false)}};
 setInterval(()=>{if(screen=='home'&&real()!=off)home()},30000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)on=false;else{refresh();if(screen=='home')home()}if(screen=='play')keys()});
 home();requestAnimationFrame(tick);refresh();setInterval(refresh,6*36e5);
