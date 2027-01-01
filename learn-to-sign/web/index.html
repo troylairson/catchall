@@ -72,7 +72,7 @@ header{background:var(--field);color:var(--fink);padding-bottom:0!important;over
 .full #stage>.row{order:2;margin:0!important}.full #rcard{margin:0;padding:0;min-height:0;border-radius:0;overflow:auto;gap:1.4vmin}
 .full #rcard .big{font-size:clamp(36px,7vw,110px)}.full #rcard .mid{font-size:clamp(17px,2.3vw,34px);line-height:1.35}.full #rcard .brow{font-size:clamp(17px,1.9vw,28px)}.full #rcard .watch{display:none}
 .full #rcard .sg{max-width:none;width:min(92vw,46vh);height:auto}
-@media(min-aspect-ratio:1/1){.full #rcard{grid-template-columns:min(50vw,82vh) minmax(0,1fr);grid-template-rows:1fr repeat(5,auto) 1fr;column-gap:4vw;align-content:stretch;justify-items:start;text-align:left}.full #rcard>*{grid-column:2}.full #rcard>.soft:first-child{align-self:end}.full #rcard>.sg{grid-column:1;grid-row:1/8;width:100%;align-self:center}.full #rcard .poses{justify-content:start}.full #rcard .brow{justify-self:start}}
+@media(min-aspect-ratio:1/1){.full #rcard{grid-template-columns:min(50vw,82vh) minmax(0,1fr);grid-template-rows:1fr repeat(6,auto) 1fr;column-gap:4vw;align-content:stretch;justify-items:start;text-align:left}.full #rcard>*{grid-column:2}.full #rcard>.soft:first-child{align-self:end}.full #rcard>.sg{grid-column:1;grid-row:1/9;width:100%;align-self:center}.full #rcard .poses{justify-content:start}.full #rcard .brow{justify-self:start}}
 @media(max-aspect-ratio:1/1){.full #rcard .sg{width:min(92vw,40vh)}.full #rcard .poses{max-width:min(440px,52vh)}.full #rcard .poses figure{max-width:13vh}}
 @media(max-width:480px){.full #stage>.row{gap:6px;flex-wrap:nowrap}.full #stage>.row button{padding:8px 15px}}
 @media(min-aspect-ratio:1/1) and (max-height:520px){.full #rcard{grid-template-columns:min(50vw,74vh) minmax(0,1fr)}.full #rcard .poses{display:none}.full #rcard .big{font-size:36px}.full #rcard .mid{font-size:16px}}
@@ -267,6 +267,7 @@ const D=[
 ['Come','c/come','Both index fingers point out, then swing back toward you.']],
 [['YOU GO SCHOOL YOU?','Do you go to school?','03/you-go-school-you-1'],['YOU FINISH WORK, WHEN?','When do you finish work?']]],
 ['Food and drink','Practise these at the table tonight.',[
+['Food / eat','f/food','Pinch your fingertips to your thumb and tap them to your mouth twice. For eat, one tap is often enough.'],
 ['Water','w/water','Three fingers up like a W, index finger taps your chin.'],
 ['Milk','m/milk','Squeeze your fist open and closed.'],
 ['Drink','d/drink','Tip a cup to your mouth.'],
@@ -333,7 +334,7 @@ const LAST=D.length-1;
 const S=D.flatMap((d,i)=>d[2].map(s=>({d:i,w:s[0],u:s[1],h:s[2]})));
 const BY=Object.fromEntries(S.map(s=>[s.u,s])),fig=(u,c='',neg='')=>`<canvas ${neg&&'data-neg="1"'} class="sg ${c}" width="440" height="440" data-u="${u}" role="img" aria-label="Animated signer showing ${esc(BY[u].w)}"></canvas>`,
 strip=(u,c='',neg='')=>SIGNER.steps(u).length<2?'':`<div class="poses ${c}">${SIGNER.steps(u).map((t,i)=>`<figure><canvas width="260" height="260" data-u="${u}" data-s="${t}" ${neg&&'data-neg="1"'} aria-hidden="true"></canvas><figcaption>${i+1}</figcaption></figure>`).join('')}</div>`;
-const brow=(u,c='')=>browIs(SIGNER.brow(u),c),browIs=(b,c='')=>`<p class="brow ${c}">${SIGNER.browIcon(b)}Eyebrows ${b}</p>`;
+const brow=(u,c='')=>browIs(SIGNER.brow(u),c)+(SIGNER.side(u)?`<p class="soft ${c}">Shown from the side. You still face the person.</p>`:''),browIs=(b,c='')=>`<p class="brow ${c}">${SIGNER.browIcon(b)}Eyebrows ${b}</p>`;
 const L={A:'Fist, thumb resting along the side.',B:'Four fingers straight up together, thumb folded across the palm.',C:'Hand curved like a C.',D:'Index finger up, the other fingertips meet the thumb.',E:'Fingers curled down, thumb tucked under the fingertips.',F:'Index finger and thumb touch, the other three up and spread.',G:'Index finger and thumb point sideways, a small gap between.',H:'Index and middle fingers together, pointing sideways.',I:'Fist with the little finger up.',J:'Make I, then draw a J in the air with the little finger.',K:'Index and middle up in a V, thumb between them.',L:'Index finger up, thumb out, an L.',M:'Thumb tucked under three fingers.',N:'Thumb tucked under two fingers.',O:'All fingertips meet the thumb in an O.',P:'K, tipped so it points down.',Q:'G, tipped so it points down.',R:'Index and middle fingers crossed.',S:'Fist, thumb across the front of the fingers.',T:'Fist, thumb between index and middle fingers.',U:'Index and middle fingers up, together.',V:'Index and middle fingers up, spread.',W:'Index, middle and ring fingers up, spread.',X:'Index finger up and hooked.',Y:'Thumb and little finger out, the rest folded.',Z:'Draw a Z in the air with your index finger.'};
 const T=[
 ['HEY, YOU NAME?','Hi, what\'s your name?','02/hey-what-name-you',s=>[`HEY. MY NAME ${s.n}`,'Hi. My name is …'],'Now ask them the same: YOUR NAME?'],
@@ -442,7 +443,7 @@ const CHECK=w=>`${PROMPT(w).split('First settle the real sign')[0]}
 YOUR JOB NOW is different: act as a strict checker of a drawing someone else made for this sign. Do not assume it is right.
 Their written how-to: ${JSON.stringify(st.mine[w].how)}
 Their steps: ${JSON.stringify(st.mine[w].steps)}
-${pics?'The picture shows their distinct poses in order, numbered. The signer faces you: orange is the right (main) hand, blue the left. The light shade is the palm side of a hand, the strong shade is the back.':''}
+${pics?'The picture shows their distinct poses in order, numbered. '+(SIGNER.side(u)?'The signer is turned to face the right of the picture, so you see the sign from the side':'The signer faces you')+': orange is the right (main) hand, blue the left. The light shade is the palm side of a hand, the strong shade is the back.':''}
 1. Establish how the sign is really made, from a written description if you can search. 2. Compare handshape, location, palm direction, movement and number of hands. Look at the picture for hands in the wrong place, facing the wrong way, not touching where they should, or passing through the head or each other. Ignore small drawing roughness and accepted regional variants.
 Return only JSON: {"ok":true} if a fluent signer would recognise it as this sign, or {"ok":false,"problem":"one short plain sentence","how":"corrected how-to","steps":[corrected STEP list]}. Leave out steps if you cannot give a correct version.`;
 const check=async w=>{const m0=st.mine[w];if(!m0||!ask)return;job[w]='busy';

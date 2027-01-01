@@ -117,6 +117,7 @@ const D=[
 ['Come','c/come','Both index fingers point out, then swing back toward you.']],
 [['YOU GO SCHOOL YOU?','Do you go to school?','03/you-go-school-you-1'],['YOU FINISH WORK, WHEN?','When do you finish work?']]],
 ['Food and drink','Practise these at the table tonight.',[
+['Food / eat','f/food','Pinch your fingertips to your thumb and tap them to your mouth twice. For eat, one tap is often enough.'],
 ['Water','w/water','Three fingers up like a W, index finger taps your chin.'],
 ['Milk','m/milk','Squeeze your fist open and closed.'],
 ['Drink','d/drink','Tip a cup to your mouth.'],

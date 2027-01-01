@@ -1,6 +1,6 @@
 # Learn to sign
 
-ASL basics: 136 signs, the alphabet and numbers, as a web page and a Google TV app.
+ASL basics: 137 signs, the alphabet and numbers, as a web page and a Google TV app.
 
 - `web/`: the web page. Looking up and checking signs with Claude only works inside claude.ai.
 - `tv/`: the TV app's source.
