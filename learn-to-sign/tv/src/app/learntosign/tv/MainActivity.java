@@ -9,8 +9,9 @@ import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.webkit.WebViewClient;
 
-/** Shows the pages in assets/ full screen. It goes online only to read new signs from the GitHub repo. */
+/** Shows the pages in assets/ full screen. It goes online only to read new signs and updates from the GitHub repo. */
 public class MainActivity extends Activity {
     private WebView web;
 
@@ -22,6 +23,12 @@ public class MainActivity extends Activity {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setTextZoom(100);
+        // Only the app's own pages may open here, whatever a link or an update says.
+        web.setWebViewClient(new WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(WebView v, String url) {
+                return !url.startsWith("file:///android_asset/");
+            }
+        });
         web.setVerticalScrollBarEnabled(false);
         web.addJavascriptInterface(new Bridge(), "TV");
         setContentView(web);
