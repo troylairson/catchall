@@ -67,8 +67,18 @@ header{background:var(--field);color:var(--fink);padding-bottom:0!important;over
 <section id="run" hidden><h2>Word after word</h2>
 <p style="margin-top:8px">Press Play and copy the signer, word after word. To test yourself, set the signer to appear after a moment.</p>
 <p class="key"><b>Orange</b> is your writing hand, <b style="background:#7db6f0">blue</b> is the other. Arrows show the way to move.</p>
-<div class="row" style="justify-content:center;margin-top:16px"><button id="rback">Back</button><button class="go" id="rplay">Play</button><button id="rnext">Next</button></div>
-<div class="card" id="rcard"></div>
+<style>
+.full{overflow:hidden}.full #stage{position:fixed;inset:0;z-index:50;background:var(--tint);color:var(--ink);padding:2.5vmin 4vw;padding:max(2.5vmin,env(safe-area-inset-top)) 4vw max(2.5vmin,env(safe-area-inset-bottom));display:grid;grid-template-rows:minmax(0,1fr) auto;gap:12px}
+.full #stage>.row{order:2;margin:0!important}.full #rcard{margin:0;padding:0;min-height:0;border-radius:0;overflow:auto;gap:1.4vmin}
+.full #rcard .big{font-size:clamp(36px,7vw,110px)}.full #rcard .mid{font-size:clamp(17px,2.3vw,34px);line-height:1.35}.full #rcard .brow{font-size:clamp(17px,1.9vw,28px)}.full #rcard .watch{display:none}
+.full #rcard .sg{max-width:none;width:min(92vw,46vh);height:auto}
+@media(min-aspect-ratio:1/1){.full #rcard{grid-template-columns:min(50vw,82vh) minmax(0,1fr);grid-template-rows:1fr repeat(5,auto) 1fr;column-gap:4vw;align-content:stretch;justify-items:start;text-align:left}.full #rcard>*{grid-column:2}.full #rcard>.soft:first-child{align-self:end}.full #rcard>.sg{grid-column:1;grid-row:1/8;width:100%;align-self:center}.full #rcard .poses{justify-content:start}.full #rcard .brow{justify-self:start}}
+@media(max-aspect-ratio:1/1){.full #rcard .sg{width:min(92vw,40vh)}.full #rcard .poses{max-width:min(440px,52vh)}.full #rcard .poses figure{max-width:13vh}}
+@media(max-width:480px){.full #stage>.row{gap:6px;flex-wrap:nowrap}.full #stage>.row button{padding:8px 15px}}
+@media(min-aspect-ratio:1/1) and (max-height:520px){.full #rcard{grid-template-columns:min(50vw,74vh) minmax(0,1fr)}.full #rcard .poses{display:none}.full #rcard .big{font-size:36px}.full #rcard .mid{font-size:16px}}
+</style>
+<div id="stage"><div class="row" style="justify-content:center;margin-top:16px"><button id="rback">Back</button><button class="go" id="rplay">Play</button><button id="rnext">Next</button><button id="rfull">Full screen</button></div>
+<div class="card" id="rcard"></div></div>
 <div class="opts"><label>Which words<select id="rpool"><option value="sofar">This day and all before it</option><option value="day">This day only</option><option value="mine">Words I added</option></select></label>
 <label>Time per word<select id="rpace"><option value="10">10 seconds</option><option value="7" selected>7 seconds</option><option value="5">5 seconds</option><option value="3">3 seconds</option></select></label>
 <label>Order<select id="rorder"><option value="mix">Shuffled</option><option value="day">Day by day</option></select></label>
@@ -475,7 +485,12 @@ $('toabc').onclick=()=>{go('abcs');$('tabs').scrollIntoView()};
 const lefty=()=>{document.body.classList.toggle('left',!!st.left);$('lefty').setAttribute('aria-checked',!!st.left)};
 $('lefty').onclick=()=>{st.left=!st.left;save();lefty()};lefty();
 let R=[],ri=0,rt=0,rh=0,rOn=false,rSee=false;
-const rdraw=()=>{const c=R[ri];$('rcard').innerHTML=`<p class="soft">Word ${ri+1} of ${R.length}, from ${dt(c.d).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</p><p class="big">${c.w}</p>${fig(c.u,rSee?'':'hid')}${strip(c.u,rSee?'':'hid')}<p class="mid" style="min-height:3em">${rSee?c.h:''}</p>${brow(c.u,rSee?'':'hid')}${c.mine?draft(c.u):''}${vid(c.u,WT,'watch')}`;stills()};
+// full screen: the real thing where the browser allows it, otherwise the stage fills the window
+const root=document.documentElement,isFull=()=>root.classList.contains('full'),sharp=()=>{const c=$('rcard').querySelector('.sg');if(c&&isFull())c.width=c.height=900};
+const setFull=v=>{if(v==isFull())return;root.classList.toggle('full',v);$('rfull').textContent=v?'Exit':'Full screen';if(v){sharp();try{const q=$('stage').requestFullscreen&&$('stage').requestFullscreen();q&&q.catch(()=>{})}catch(e){}}else{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});$('rfull').scrollIntoView({block:'center'})}};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)setFull(false)});
+document.addEventListener('keydown',e=>{if(!isFull()||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key;if(k=='Escape')setFull(false);else if(k=='ArrowRight')rstep(1);else if(k=='ArrowLeft')rstep(-1);else if(k==' '&&!(e.target.closest&&e.target.closest('button')))$('rplay').click();else return;e.preventDefault()});
+const rdraw=()=>{const c=R[ri];$('rcard').innerHTML=`<p class="soft">Word ${ri+1} of ${R.length}, from ${dt(c.d).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</p><p class="big">${c.w}</p>${fig(c.u,rSee?'':'hid')}${strip(c.u,rSee?'':'hid')}<p class="mid" style="min-height:3em">${rSee?c.h:''}</p>${brow(c.u,rSee?'':'hid')}${c.mine?draft(c.u):''}${vid(c.u,WT,'watch')}`;sharp();stills()};
 const rstop=()=>{rOn=false;clearTimeout(rt);clearTimeout(rh);$('rplay').textContent='Play'};
 const rshow=()=>{if(!R.length)return;clearTimeout(rt);clearTimeout(rh);const h=$('rhow').value,ms=$('rpace').value*1000;rSee=h=='now'||(h=='late'&&!rOn);rdraw();if(!rOn)return;
 if(h=='late')rh=setTimeout(()=>{rSee=true;rdraw()},ms*.45);rt=setTimeout(()=>rstep(1),ms)};
@@ -483,7 +498,7 @@ const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],
 const rstep=n=>{if(!R.length)return;ri+=n;if(ri>=R.length){ri=0;if($('rorder').value=='mix')mix(R)}if(ri<0)ri=R.length-1;rshow()};
 const rload=()=>{rstop();{const p=$('rpool').value;R=p=='mine'?mine():S.concat(p=='day'?[]:mine()).filter(s=>p=='day'?words(day).includes(s):s.d<=day)}if(!R.length){$('rcard').innerHTML='<p class="big">Nothing here yet</p><p class="mid">In Spell, look up a word, have it drawn, then add it to practice.</p>';return}if($('rorder').value=='mix')mix(R);ri=0;rshow()};
 $('rplay').onclick=()=>{if(!R.length)return;if(rOn){rstop();return}rOn=true;$('rplay').textContent='Pause';rshow()};
-$('rnext').onclick=()=>rstep(1);$('rback').onclick=()=>rstep(-1);
+$('rfull').onclick=()=>setFull(!isFull());$('rnext').onclick=()=>rstep(1);$('rback').onclick=()=>rstep(-1);
 $('rpool').onchange=$('rorder').onchange=rload;$('rpace').onchange=$('rhow').onchange=rshow;
 $('rcard').onclick=e=>{if(e.target.closest('a'))rstop()};
 const W='cat,mom,home,book,music,pizza,coffee,snow,happy,river,jazz,quick,lemon,guitar,movie,taxi,friday,zebra,winter,garden'.split(',');
