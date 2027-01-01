@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Learn to sign</title>
+<script src="version.js"></script><script>
+// if a downloaded update breaks while starting, go back to the version that came with the install
+window.onerror=()=>{if(window.UPDATED&&!window.STARTED){try{localStorage.setItem('tvbad',BUILT);localStorage.removeItem('tvapp');localStorage.removeItem('tvtry')}catch(e){}location.replace('index.html')}};
+</script><style>
+@font-face{font-family:Rubik;font-weight:400;src:url(rubik-latin-400-normal.woff2)}@font-face{font-family:Rubik;font-weight:500;src:url(rubik-latin-500-normal.woff2)}@font-face{font-family:Rubik;font-weight:700;src:url(rubik-latin-700-normal.woff2)}
+:root{--bg:#2b1238;--panel:#ffc62e;--tint:#3b1c4c;--ink:#fff;--soft:#d9c6e3;--hot:#ff5c86;--dark:#2b1238}
+*{box-sizing:border-box;min-width:0}html,body{height:100%;margin:0;overflow:hidden;background:var(--bg)}
+/* sizes follow the screen height, so 720p, 1080p and 4K all look the same */
+body{color:var(--ink);font:400 3.4vh/1.35 Rubik,sans-serif;cursor:none}
+h1,h2,p{margin:0}h1{font-size:8vh;line-height:1.05}h2{font-size:6vh;line-height:1.1}
+button{font:500 3.4vh/1.2 Rubik,sans-serif;color:var(--ink);background:var(--tint);border:.5vh solid transparent;border-radius:2vh;padding:2vh 2.4vh;text-align:left}
+button small{display:block;font-weight:400;font-size:2.7vh;color:var(--soft);margin-top:.4vh}
+button:focus{outline:0;background:#fff;color:var(--dark);border-color:var(--hot);transform:scale(1.03)}button:focus small{color:#5d4569}
+.screen{position:absolute;inset:0;padding:5vh 5vw}[hidden]{display:none!important}
+#home{display:grid;grid-template-columns:39vw 1fr;gap:4vw;padding-left:0;padding-top:0;padding-bottom:0}
+.hero{background:var(--panel);color:var(--dark);padding:6vh 2vw 0 5vw;display:flex;flex-direction:column}.hero p{margin-top:1.6vh;font-weight:500}.hero canvas{margin-top:auto;width:58vh;height:58vh;align-self:center}
+.menu{align-content:center;display:grid;grid-template-columns:1fr 1fr;gap:1.8vh}.menu .wide{grid-column:1/-1}.menu .wide{padding-block:3vh;font-size:4.4vh}.menu h2{grid-column:1/-1;font-size:3.4vh;margin-top:1.5vh;color:var(--soft);font-weight:500}
+#ver{margin-top:1.2vh;font-size:2.4vh}
+#play{display:grid;grid-template-columns:auto 1fr;gap:4vw;background:var(--panel);color:var(--dark);align-items:center}
+#pic{width:86vh;height:86vh;display:grid;place-items:center;position:relative}#pic canvas,#pic svg{width:86vh;height:86vh}#pic p{position:absolute;font-size:5vh;font-weight:700;text-align:center}
+.side{display:flex;flex-direction:column;height:86vh}.side .n{font-size:2.9vh;font-weight:500}.side h1{font-size:10vh;overflow-wrap:break-word;margin:1vh 0 2vh}.side.long h1{font-size:7vh}.side .how{font-size:3.7vh}
+.brow{display:flex;align-items:center;gap:1.6vh;margin-top:2vh;font-weight:700;line-height:1.2}.brow small{display:block;font-weight:400;font-size:2.8vh}.bi{width:8vh;height:5.2vh;flex:none}
+.poses{display:flex;gap:1.6vh;margin-top:2.5vh}.poses canvas{width:19vh;height:19vh;background:#ffe39a;border-radius:1.6vh}
+.bar{overflow:hidden;margin-top:auto;height:1.2vh;border-radius:1vh;background:#e5a900}.bar i{display:block;height:100%;transform:scaleX(0);transform-origin:0 0;border-radius:1vh;background:var(--dark)}.keys{white-space:pre;margin-top:1.6vh;font-size:2.8vh;font-weight:500}
+.hid{visibility:hidden}.hand{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.hand .f{fill:var(--panel)}.hand .m{stroke:#d1003f;stroke-width:2.4}.hand .h{fill:#d1003f;stroke:none}
+.left #pic canvas,.left #pic svg,.left .poses canvas,.left .hero canvas{transform:scaleX(-1)}
+#list{overflow:hidden;display:flex;flex-direction:column;gap:2.5vh}#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1.6vh;overflow-y:auto;padding:1vh;scrollbar-width:none}#grid.two{grid-template-columns:1fr 1fr}#grid button{padding:1.8vh 1.6vh;font-size:3.1vh}
+</style></head><body>
+<div class="screen" id="home"><div class="hero"><h1>Learn to sign</h1><p id="day"></p><small id="ver"></small><canvas id="demo" width="480" height="480"></canvas></div><div class="menu" id="menu"></div></div>
+<div class="screen" id="play" hidden><div id="pic"></div><div class="side" id="side"><p class="n" id="num"></p><h1 id="word"></h1><p class="how" id="how"></p><div class="brow" id="brow"></div><div class="poses" id="poses"></div><div class="bar"><i id="fill"></i></div><p class="keys" id="keys"></p></div></div>
+<div class="screen" id="list" hidden><h2 id="ltitle">All words</h2><div id="grid"></div></div>
+<script>if(!Array.prototype.at)Array.prototype.at=function(i){return this[i<0?this.length+i:i]};if(!Object.hasOwn)Object.hasOwn=(o,k)=>Object.prototype.hasOwnProperty.call(o,k)</script><script src="hands.js"></script><script src="signs.js"></script><script src="data.js"></script>
+<script>{
+const $=i=>document.getElementById(i);
+let st={left:false,sec:10,slow:false,start:null,xd:{}};try{st={...st,...JSON.parse(localStorage.getItem('tv')||'{}')}}catch(e){}
+const save=()=>{try{localStorage.setItem('tv',JSON.stringify(st))}catch(e){}};
+// ---- the course: day 1 is the day the app is first opened. Week one holds most of the signs, week two the rest, week three the numbers.
+// Each day lists lessons from data.js by position.
+const PLAN=[['Say who you are',[0]],['Meet someone, and get unstuck',[1]],['Questions and people',[2,10]],['Home and work',[3,16]],['Family',[4,9]],['Likes, wants and food',[5,13]],['Feelings, needs and plans',[6,12]],
+['Days, weeks and years',[11]],['At the table',[14]],['Everyday things',[17]],['Colors',[18]],['Animals',[19]],['Joining ideas',[20]],['Out and about',[21]],
+// week three: a third entry lists numbers
+['Numbers 0 to 5',[],[0,1,2,3,4,5]],['Numbers 6 to 10',[],[6,7,8,9,10]],['Numbers 11 to 15',[],[11,12,13,14,15]],['Numbers 16 to 20',[],[16,17,18,19,20]],['Numbers 21 to 25',[],[21,22,23,24,25]],['Numbers 26 to 30',[],[26,27,28,29,30]],['Counting by tens to 100',[],[40,50,60,70,80,90,100]]];
+const numItem=n=>({t:String(n),u:SIGNER.num(n),h:nhow(n),n:true});
+const buildAll=()=>PLAN.flatMap((p,i)=>[...p[1].flatMap(k=>D[k][2].map(s=>({d:i,t:s[0],u:s[1],h:s[2]}))),...(p[2]||[]).map(n=>({d:i,...numItem(n)})),...(p[3]||[]).map(x=>({d:i,...x}))]);
+let S=buildAll(),WORDS=S.filter(s=>!s.n);
+// ---- signs added later: a small file in the GitHub repo. It is checked, kept on the TV, and works offline afterwards.
+const FEED='https://raw.githubusercontent.com/troylairson/catchall/main/learn-to-sign/signs/extra.json',BASE=PLAN.length;
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const useFeed=f=>{if(!f||!Array.isArray(f.lessons))return false;PLAN.length=BASE;let got=0;
+f.lessons.slice(0,200).forEach(l=>{if(!l||typeof l.title!='string'||!Array.isArray(l.signs))return;const w=l.signs.slice(0,40).filter(x=>x&&typeof x.word=='string'&&typeof x.how=='string'&&/^[a-z0-9-]{1,40}$/.test(x.id)&&SIGNER.add('x/'+x.id,x.steps)).map(x=>({t:x.word.slice(0,40),u:'x/'+x.id,h:esc(x.how.slice(0,320)),x:true,b:SIGNER.setBrow('x/'+x.id,x.brows)}));if(!w.length)return;
+// a new lesson gets the next free day, or tomorrow for someone already past the course
+if(!Number.isInteger(st.xd[l.title]))st.xd[l.title]=Math.max(BASE,today()+1,...Object.values(st.xd).map(d=>d+1));PLAN[st.xd[l.title]]=[esc(l.title.slice(0,60)),[],null,w];got+=w.length});
+S=buildAll();WORDS=S.filter(s=>!s.n);save();return got>0};
+const refresh=async()=>{try{const a=await fetch(FEED,{cache:'no-cache'});if(!a.ok)return;const x=await a.text();if(x.length>2e6||x==localStorage.getItem('tvfeed'))return;if(useFeed(JSON.parse(x)))localStorage.setItem('tvfeed',x);if(screen=='home')home()}catch(e){}};
+// ---- updates: the whole app as one file in the same repo. It is saved first, then swapped in while the home screen is idle.
+const UPDATE='https://raw.githubusercontent.com/troylairson/catchall/main/learn-to-sign/tv-update.json';let ready=false;
+const update=async()=>{try{const a=await fetch(UPDATE,{cache:'no-cache'});if(!a.ok)return;const x=await a.text();if(x.length>3e6)return;const u=JSON.parse(x);
+if(!Number.isInteger(u.v)||u.v<=BUILT||u.shell!==1||typeof u.html!='string'||!u.html.endsWith('</html>')||String(u.v)==localStorage.getItem('tvbad'))return;localStorage.setItem('tvapp',x);ready=true}catch(e){}};
+const noon=n=>new Date(n.getFullYear(),n.getMonth(),n.getDate()),iso=n=>[n.getFullYear(),n.getMonth(),n.getDate()];
+const setDay=i=>{const n=noon(new Date());n.setDate(n.getDate()-i);st.start=iso(n);save()};
+if(!Array.isArray(st.start)||st.start.length!=3||!st.start.every(Number.isInteger))setDay(0);
+const real=()=>Math.round((noon(new Date())-new Date(...st.start))/864e5);
+let off=real();const today=()=>Math.max(0,off);
+const mixOf=i=>{const n=S.length;return S.map((s,j)=>[(j*37+i*53)%n,s]).sort((a,b)=>a[0]-b[0]).slice(0,12).map(x=>x[1])};
+const lesson=()=>{const w=S.filter(s=>s.d==today());return w.length?w:mixOf(today())},sofar=()=>S.filter(s=>s.d<=today()),title=i=>PLAN[i]?PLAN[i][0]:'A fresh mix';
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const letters=()=>Object.keys(L).map(k=>({t:k,l:k,h:L[k]}));
+const nums=()=>[...Array.from({length:31},(_,i)=>i),40,50,60,70,80,90,100].map(numItem);
+const handSvg=k=>{const v=HANDS[k],up=k=='J';return `<svg class="hand" viewBox="${v[0]}">`+v.slice(1).map(d=>{if(d[0]=='*')return `<path class="f" d="${d.slice(1)}"/>`;if(d[0]!='>')return `<path d="${d}"/>`;const n=d.match(/[\d.]+/g).map(Number),x=n[n.length-2],y=n[n.length-1];return `<path class="m" d="${d.slice(1)}"/><path class="h" d="${up?`M${x-5} ${y+1}L${x+5} ${y+1}L${x} ${y-7}Z`:`M${x+1} ${y-5}L${x+1} ${y+5}L${x-7} ${y}Z`}"/>`}).join('')+'</svg>'};
+try{useFeed(JSON.parse(localStorage.getItem('tvfeed')||'null'))}catch(e){}
+// ---- screens
+let screen='home',back='home';const show=s=>{screen=s;drawn='';['home','play','list'].forEach(i=>$(i).hidden=i!=s);awake(s=='play')};
+const awake=v=>{try{window.TV&&TV.awake(v)}catch(e){}};
+const MENU=[['today',()=>`${PLAN[today()]?PLAN[today()][2]?"Today's numbers":"Today's signs":"Today's mix"}<small>${lesson().length}${PLAN[today()]&&PLAN[today()][2]?' numbers':' signs'}, playing one after another</small>`,'wide'],['sofar',()=>`Everything so far<small>${sofar().length} signs, shuffled</small>`],['test',()=>'Test me<small>The word first, then the sign</small>'],['abc',()=>'Alphabet<small>All 26 letters</small>'],['nums',()=>'Numbers<small>0 to 30, and tens to 100</small>'],['list',()=>'All words<small>Pick any sign</small>'],['days',()=>`Change day<small>Now on day ${today()+1}. Skip ahead or start over</small>`],['left',()=>`Left-handed: ${st.left?'on':'off'}<small>Flips every picture</small>`],['sec',()=>`Each sign: ${st.sec} seconds<small>Press to change</small>`],['fresh',()=>{const n=WORDS.filter(s=>s.x).length;return `New signs${n?`: ${n}`:''}<small>${n?'Added since the app was made':'None yet. Checks when online'}</small>`}],['slow',()=>`Signer speed: ${st.slow?'slow':'normal'}<small>Press to change</small>`]];
+let focusId='today';
+const home=()=>{$('ver').textContent='Version '+BUILT;off=real();document.body.classList.toggle('left',st.left);const n=today()+1;$('day').innerHTML=`<b>Day ${n}: ${title(n-1)}</b><br>${n<7?`Week one teaches ${S.filter(s=>s.d<7).length} of ${WORDS.filter(s=>!s.x).length} signs`:n==7?'Last day of week one. Try a real conversation!':n<=14?'Week two adds the rest':n<=BASE?'Week three is all numbers':PLAN[n-1]?'New signs today':'You\'ve seen every sign and number. Keep them fresh.'}`;
+$('menu').innerHTML=MENU.map(m=>`<button data-m="${m[0]}" class="${m[2]||''}">${m[1]()}</button>`).join('');show('home');const b=document.querySelector(`[data-m="${focusId}"]`);b&&b.focus()};
+const list=u=>{$('ltitle').textContent='All words';$('grid').className='';const w=[...WORDS].sort((a,b)=>a.t.localeCompare(b.t));$('grid').innerHTML=w.map(s=>`<button data-u="${s.u}">${s.t}</button>`).join('');show('list');(u&&document.querySelector(`[data-u="${u}"]`)||$('grid').firstChild).focus()};
+const days=()=>{$('ltitle').textContent='Which day are you on?';$('grid').className='two';$('grid').innerHTML=PLAN.map((p,i)=>`<button data-d="${i}">Day ${i+1}: ${p[0]}<small>${S.filter(s=>s.d==i).length} ${p[2]?'numbers':'signs'}${i==0?', start over':''}</small></button>`).join('')+`<button data-d="${PLAN.length}">Signs and numbers<small>A fresh mix of 12 each day</small></button>`;show('list');const b=document.querySelector(`[data-d="${Math.min(today(),PLAN.length)}"]`);b.focus({preventScroll:true});b.scrollIntoView({block:'center'})};
+// ---- player
+let Q=[],i=0,on=true,test=false,t=0,seen=false,loopAll=true;
+const play=(q,o={})=>{Q=q;i=o.at||0;test=!!o.test;on=o.on!==false;back=o.back||'home';loopAll=o.loop!==false;show('play');document.activeElement&&document.activeElement.blur();card()};
+const card=()=>{const c=Q[i];t=0;seen=!test;$('num').textContent=`${i+1} of ${Q.length}`;$('word').textContent=c.t;$('side').classList.toggle('long',c.t.length>9);face()};
+const big=document.createElement('canvas');big.id='big';let todo=[];
+const browRow=u=>{const b=SIGNER.brow(u);return `${SIGNER.browIcon(b)}<span>Eyebrows ${b}<small>${u=='a/angry'?'Look angry while you sign it':b=='down'?'It asks a question':b=='up'?'For a yes or no question':'Up if you ask it as a yes or no question'}</small></span>`};
+const face=()=>{const c=Q[i];todo=[];drawn='';if(seen&&!c.l){size();big.t0=0;if(big.parentNode!=$('pic')){$('pic').textContent='';$('pic').append(big)}}else $('pic').innerHTML=!seen?'<p>Sign it now</p>':handSvg(c.l);$('how').innerHTML=c.h;$('how').classList.toggle('hid',!seen);$('brow').innerHTML=c.l||c.n?'':browRow(c.u);$('brow').classList.toggle('hid',!seen);
+const p=$('poses');p.innerHTML='';p.classList.toggle('hid',!seen);if(!c.l){const s=SIGNER.steps(c.u);if(s.length>1)s.forEach(x=>{const k=document.createElement('canvas');k.width=k.height=208;p.append(k);todo.push(()=>SIGNER.draw(k,c.u,x,false,false))})}keys()};
+const keys=()=>{$('keys').textContent=`${on?'OK: pause':'OK: play'}   ◀ ▶ change   ${test&&!seen?'▼ show the sign   ':''}Back: exit`};
+const step=n=>{i+=n;if(i<0)i=Q.length-1;if(i>=Q.length){i=0;if(test||loopAll=='mix')Q=shuf(Q)}card()};
+const pick={today:()=>play(lesson()),sofar:()=>{loopAll='mix';play(shuf(sofar()),{loop:'mix'})},test:()=>play(shuf(sofar()),{test:true}),abc:()=>play(letters()),nums:()=>play(nums()),list:()=>list(),days:()=>days(),fresh:()=>{const w=WORDS.filter(s=>s.x);w.length?play([...w].reverse()):refresh()},left:()=>{st.left=!st.left;save();home()},sec:()=>{const a=[5,8,10,15,20];st.sec=a[(a.indexOf(st.sec)+1)%a.length];save();home()},slow:()=>{st.slow=!st.slow;save();home()}};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(screen=='play'){on=!on;keys()}return}if(b.dataset.m){focusId=b.dataset.m;pick[focusId]()}else if(b.dataset.d){setDay(+b.dataset.d);focusId='today';home()}else if(b.dataset.u){const w=[...WORDS].sort((a,b)=>a.t.localeCompare(b.t));play(w,{at:w.findIndex(s=>s.u==b.dataset.u),on:false,back:'list'})}});
+// ---- remote control: arrows move to the nearest button in that direction
+const move=k=>{const all=[...document.querySelectorAll('.screen:not([hidden]) button')],a=document.activeElement;if(!all.includes(a)){all[0]&&all[0].focus();return}const r=a.getBoundingClientRect(),v={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[k];let best,bd=1e9;
+for(const b of all){if(b==a)continue;const q=b.getBoundingClientRect(),dx=(q.left+q.right-r.left-r.right)/2,dy=(q.top+q.bottom-r.top-r.bottom)/2,along=dx*v[0]+dy*v[1],gapX=Math.max(0,q.left-r.right,r.left-q.right),gapY=Math.max(0,q.top-r.bottom,r.top-q.bottom);if(along<=2||(v[0]&&gapY>0)||(v[1]&&!(gapY>0||along>r.height*.5)))continue;const d=v[0]?gapX+Math.abs(dy)*.2:gapY*3+gapX*2+Math.abs(dx)*.3;if(d<bd){bd=d;best=b}}
+if(best){best.focus({preventScroll:true});best.scrollIntoView({block:'center'})}};
+window.tvBack=()=>{if(screen=='home')return false;if(screen=='play'&&back=='list'){list(Q[i].u);return true}home();return true};
+window.tvMedia=()=>{if(screen=='play'){on=!on;keys()}};
+document.addEventListener('keydown',e=>{const k=e.key;if(k=='Escape'||k=='Backspace'||k=='GoBack'){e.preventDefault();tvBack();return}if(k=='MediaPlayPause'){tvMedia();return}
+if(screen=='play'){if(k=='ArrowRight'||k=='ArrowLeft')step(k=='ArrowRight'?1:-1);else if(k=='Enter'||k==' '){if(!e.repeat){on=!on;keys()}}else if(k=='ArrowDown'&&!seen){seen=true;t=st.sec*.5;face()}else return;e.preventDefault();return}
+if(k.startsWith('Arrow')){e.preventDefault();move(k)}});
+// ---- drawing and time
+// TVs are slow, so: at most 30 pictures a second, none while nothing moves, and the remote always goes first.
+// If the TV still can't keep up, the picture gets smaller and the rate drops.
+const LEVELS=[[720,32],[560,48],[420,64]];let level=0,late=0,count=0,settle=0;
+const size=()=>{const w=LEVELS[level][0];if(big.width!=w){big.width=big.height=w}};
+let last=0,demoAt=0,demoU=null,demoN=0,shown=0,drew=false,drawn='',bar=-1,keyAt=-1e4;
+document.addEventListener('keydown',()=>{keyAt=performance.now()},true);
+const paint=(cv,u,t,arrow)=>{const r=SIGNER.rest(u,t),k=r&&u+r;if(k&&k==drawn)return false;drawn=k;SIGNER.draw(cv,u,t,false,arrow,false);return true};
+const pace=gap=>{if(!drew||last<settle)return;late+=gap;if(++count<24)return;if(late/count>42&&level<2){level++;size();drawn='';settle=last+800}late=count=0};
+const tick=n=>{requestAnimationFrame(tick);const gap=n-last,dt=Math.min(.5,gap/1000);last=n;pace(gap);drew=false;
+if(screen=='play'){if(on)t+=dt;if(test&&!seen&&t>=st.sec*.5){seen=true;face()}if(t>=st.sec)step(1);
+const f=Math.round(Math.min(1,t/st.sec)*60);if(f!=bar){bar=f;$('fill').style.transform=`scaleX(${f/60})`}
+if(big.t0&&todo.length)todo.shift()();else if(big.parentNode&&Q[i].u&&seen&&(!big.t0||n-shown>=LEVELS[level][1]-6)){if(!big.t0){big.t0=n;settle=n+500}shown=n;drew=paint(big,Q[i].u,(n-big.t0)/1000*(st.slow?.4:.7),true)}}
+else if(screen=='home'&&n-keyAt>500&&n-shown>=LEVELS[level][1]+16){shown=n;if(!demoU||n-demoAt>6000){const w=lesson();demoU=w[demoN++%w.length].u;demoAt=n}drew=paint($('demo'),demoU,(n-demoAt)/1000*.7,false)}};
+setInterval(()=>{if(screen=='home'&&real()!=off)home()},30000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)on=false;else{refresh();update();if(screen=='home')home()}if(screen=='play')keys()});
+home();requestAnimationFrame(tick);refresh();update();setInterval(()=>{refresh();update()},6*36e5);
+setInterval(()=>{if(ready&&screen=='home'&&performance.now()-keyAt>8000)location.replace('index.html')},2000);
+setTimeout(()=>{window.STARTED=true;try{localStorage.removeItem('tvtry')}catch(e){}},4000);
+}</script></body></html>

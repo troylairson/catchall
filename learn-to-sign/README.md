@@ -15,6 +15,17 @@ A step is `[right hand, left hand, seconds]`. The left hand can be `0` (not used
 
 A sign can also have `"brows": "up"`, `"down"` or `"relaxed"`. Without it, question words get down and everything else relaxed.
 
+## Updating the TV app
+
+TVs download `tv-update.json` from `main` and switch to it while the home screen is idle, so most changes need no reinstall. After changing anything in `tv/assets/`:
+
+1. Raise the number in `tv/assets/version.js`. TVs ignore an update that isn't higher than what they have.
+2. Run `node tv/make-update.js`, then `npm test`, and merge to `main`.
+
+If an update fails to start, the TV goes back to the version that came with the install. Changes to `AndroidManifest.xml`, `res/` or `src/` need a new install.
+
+Anyone who can change `main` can change the app on the TV.
+
 ## Building the TV app
 
 `KEYSTORE=/path/to/tv.keystore KEYSTORE_PASS=... sh tv/build.sh`
