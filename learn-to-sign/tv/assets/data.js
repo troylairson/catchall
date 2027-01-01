@@ -36,7 +36,7 @@ const D=[
 ['Sorry','s/sorry','Fist rubs a circle on your chest.']],
 [['DEAF YOU?','Are you Deaf?','01/deaf-you'],['YOU LEARN SIGN, WHY?','Why are you learning sign?','01/you-learn-sign-why'],['YOUR TEACHER, WHO?','Who is your teacher?','01/your-teacher-who']]],
 ['Where you live and work','Practise spelling your city and your workplace until they flow.',[
-['Live','l/live','Both hands with thumbs up slide up the front of your body.'],
+['Live (in a place)','l/live','Both hands with thumbs up slide up the front of your body.'],
 ['City','c/city','Fingertips touch like a roof. Tap a few times, shifting sideways, for many roofs.'],
 ['From','f/from','Hooked index finger starts at the other upright index finger and pulls back toward you.'],
 ['Work','w/work','Two fists, palms down. Tap one wrist on top of the other twice.'],
