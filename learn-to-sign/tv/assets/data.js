@@ -166,7 +166,7 @@ const D=[
 [['YOU HAVE DOG?','Do you have a dog?'],['I LOVE CAT','I love cats.']]],
 ['Joining ideas','Small words that hold bigger sentences together.',[
 ['Same','s/same','Both index fingers point forward and come together.'],
-['All','a/all','One hand circles out around the other and lands in its palm.'],
+['All','a/all','Hold one flat hand in front of you, palm toward you. Your main hand starts palm out, scoops out and around it, and lands in its palm with both palms toward you.'],
 ['Only','o/only','Index finger up, turning until the palm faces you.'],
 ['Class','c/class','Two curved hands circle outward to show a group.'],
 ['Ask','a/ask','Palms together, drawn back toward you.']],
