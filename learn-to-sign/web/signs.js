@@ -127,6 +127,7 @@ const G={
 'c/come':[[['one',-24,-6,66,'p',[.1,.1,1],'u'],['one',18,-6,60,'p',[-.1,.1,1],'u'],.45],[['one',-18,0,38,'p',[.2,1,0],'b'],['one',18,0,34,'p',[-.2,1,0],'b'],.45]],
 'w/water':twice([['W',-2,32,42,'i',[.2,1,0],'l'],0,.28],[['W',0,32,29,'i',[.2,1,0],'l'],0,.2]),
 'm/milk':twice([['C',-30,0,48,'p',[.2,.3,1],'l'],0,.28],[['fist',-30,0,48,'p',[.2,.3,1],'l'],0,.24]),
+'f/food':[[["O",-4,32,46,"t",[0.35,0.7,-0.6],[0,-0.6,-0.7]],0,0.28],[["O",-1,38,30,"t",[0.35,0.7,-0.6],[0,-0.6,-0.7]],0,0.22],[["O",-4,32,46,"t",[0.35,0.7,-0.6],[0,-0.6,-0.7]],0,0.28],[["O",-1,38,30,"t",[0.35,0.7,-0.6],[0,-0.6,-0.7]],0,0.22]],
 'd/drink':[[['C',-14,20,44,'p',[.3,.3,1],'l'],0,.45],[['C',-10,40,40,'p',[.3,.9,.2],[.9,-.2,-.3]],0,.55]],
 'a/apple':twice([['X',-20,48,24,'p',[.7,.5,-.4],[0,-.4,1]],0,.28],[['X',-20,48,24,'p',[.7,.2,-.5],[.2,-1,0]],0,.28]),
 'c/cookie':twice([['claw',8,-8,46,'t',[.9,.2,.4],'d'],PU(),.3],[['claw',18,-8,50,'t',[.3,.2,1],'d'],PU(),.3]),
@@ -184,25 +185,47 @@ const pose=(u,t,still)=>{const c=comp(u),ks=c.ks;t%=c.total;t=Math.max(0,t-.45);
 // circles glide: a curve through the neighbouring steps instead of straight lines
 const cat=(sd)=>{const w=i=>ks[((i%n1)+n1)%n1][sd].w,[A,B,C,D]=[w(ia-1),w(ia),w(ia+1),w(ia+2)];return B.map((v,i)=>.5*(2*v+(C[i]-A[i])*p+(2*A[i]-5*v+4*C[i]-D[i])*p*p+(3*v-A[i]-3*C[i]+D[i])*p*p*p))};
 const h=(x,y,side)=>joints(rd?cat(side>0?'r':'l'):mixv(x.w,y.w,p),slerp(x.q,y.q,p),mixs(x.s,y.s,p),side);return{r:h(a.r,b.r,1),l:h(a.l,b.l,-1)}};
-const rest=(u,t)=>{const c=comp(u),m=t%c.total-.45;return m<0?'start':m>c.end+.3&&m<c.end+.8?'end':''};
-const YA=.3,PI=.24;const draw=(cv,u,t,still,arrow=true,neg=false,top)=>{const hx=neg?(arrow?Math.sin(t*7)*8:7):0;const W=cv.width,k=W/196,bk=u+W,body=!top||top.body!=bk;let g=body?cv.getContext('2d'):top;const at=(a,b,c)=>{if(body)g.setTransform(a,0,0,a,b,c);if(top)top.place(a,b,c)};if(top)top.clear(W);at(k,W/2-2*k,cv.height*.6);if(body){g.clearRect(-200,-300,400,600);g.lineCap=g.lineJoin='round'}
+const rest=(u,t)=>{const c=comp(u),m=t%c.total-.45;return m<0?(t<TURN&&side(u)?'':'start'):m>c.end+.3&&m<c.end+.8?'end':''};
+const YF=.3,YS=1.12,PI=.24;
+// ---- turning sideways: signs that move straight toward or away from you are shown from the side. Measured, not listed by hand,
+// so drafted and downloaded signs get it too; FORCE holds the exceptions.
+const FORCE={'f/food':1,'x/food':1,'x/eat':1,'d/drink':1,'x/drink':1,'i/ix':0},sides=new Map;
+const flat=(p,y)=>[p[0]*Math.cos(y)+p[2]*Math.sin(y),p[1]*Math.cos(PI)-(p[2]*Math.cos(y)-p[0]*Math.sin(y))*Math.sin(PI)];
+const side=u=>{if(u.startsWith('num/'))return false;if(u in FORCE)return !!FORCE[u];if(sides.has(u))return sides.get(u);const c=comp(u);let L=0,F=0,D=0;const gap=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
+['r','l'].forEach(h=>{let q=null;for(let i=0;i<=40;i++){const j=pose(u,.45+c.end*i/40*.999)[h],ps=[j.fin[1][3],j.at(12,0,0)];if(q)ps.forEach((v,k)=>{L+=gap(v,q[k])/2;F+=gap(flat(v,YF),flat(q[k],YF))/2;D+=gap(flat(v,YS),flat(q[k],YS))/2});q=ps}});
+const v=D-F>=13&&F/L<.6;sides.set(u,v);return v};
+// how far round the signer is: starts facing you, then turns once while the hands wait
+const TURN=.42,yaw=(u,t,still)=>{if(!side(u))return YF;if(still||t>=TURN)return YS;const p=Math.max(0,t/TURN);return YF+(YS-YF)*p*p*(3-2*p)};
+const draw=(cv,u,t,still,arrow=true,neg=false,top)=>{const YA=yaw(u,t,still),tf=(YA-YF)/(YS-YF);const hx=neg?(arrow?Math.sin(t*7)*8:7):0;const W=cv.width,k=W/196,bk=u+W+'|'+YA.toFixed(3),body=!top||top.body!=bk;let g=body?cv.getContext('2d'):top;const at=(a,b,c)=>{if(body)g.setTransform(a,0,0,a,b,c);if(top)top.place(a,b,c)};if(top)top.clear(W);at(k*(1-.09*tf),W/2-(2+15*tf)*k,cv.height*.6);if(body){g.clearRect(-200,-300,400,600);g.lineCap=g.lineJoin='round'}
 const Z=p=>p[2]*Math.cos(YA)-p[0]*Math.sin(YA),P=p=>{const z=Z(p),s=1+z/480;return[(p[0]*Math.cos(YA)+p[2]*Math.sin(YA))*s,-(p[1]*Math.cos(PI)-z*Math.sin(PI))*s,s]};
 const zoom=u.startsWith('num/');if(zoom){const q=W/118,c=P([-26,14,46]);at(q,W/2-c[0]*q,cv.height*.46-c[1]*q)}
 const line=(ps,w,c)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();ps.forEach((p,i)=>{const q=P(p);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});g.stroke()};
 const el=(p,a,b,c)=>{const q=P(p);g.fillStyle=c;g.beginPath();g.ellipse(q[0],q[1],a,b,0,0,7);g.fill()};
 const SK='#b06a43',PM='#e0a27c',OL='#3d1a0e',SH='#5b2f78',SD='#3f1d56';
-// body
+// body, turned: the same parts placed on a rounder head and chest, with a nose and the hair at the back
+const wide=(x,y,d)=>Math.hypot(x*Math.cos(YA),d*Math.sin(YA)),turned=()=>{const c=Math.cos(YA),n=Math.sin(YA);
+g.fillStyle=SH;g.beginPath();[[-44,8,19],[-38,-100,21],[38,-100,21],[44,8,19],[14,16,12],[-14,16,12]].forEach(([x,y,d],i)=>{const q=[Math.sign(x)*wide(x,y,d),-y*Math.cos(PI)];i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});g.fill();
+el([0,58,-10],33,38,'#2b140c');line([[0,34,-2],[0,10,0]],18,'#94552f');el([0,13,2],13-2*tf,5,'#94552f');
+g.fillStyle=SK;{const a=P([0,58,26]),b=P([0,47.5,26+9.5*tf]),d=P([0,44.5,27]);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineTo(d[0],d[1]);g.closePath();g.strokeStyle=SK;g.lineWidth=3;g.stroke();g.fill()}
+el([0,56,4],26.5,33,SK);
+g.save();const o=P([0,56,4]);g.beginPath();g.ellipse(o[0],o[1],27,33.5,0,0,7);g.clip();el([0,98,6],38,20,'#2b140c');const hb=P([0,70,4]);g.fillStyle='#2b140c';g.beginPath();g.ellipse(hb[0]-27-10*(1-tf),hb[1],17,34,0,0,7);g.fill();g.restore();
+el([-27,54,-2],4+2.5*tf,7.5,SK);{const q=P([-27,54,-2]);g.strokeStyle='#7d4324';g.lineWidth=1.5;g.beginPath();g.arc(q[0]+.5,q[1],3.6,-2.2,1.6);g.stroke()}
+const on=(x,y)=>[x,y,4+Math.sqrt(Math.max(0,(1-((y-56)/33)**2)*26.5**2-x*x))*.94],see=x=>Math.cos(YA+Math.asin(x/25));
+[-10,10].forEach(x=>{const v=see(x);if(v>.12){el(on(x+hx,60),2.7*Math.min(1,v+.12),3.3,'#24100a')}const b=brow(u),s=Math.sign(x),y=i=>b=='down'?(i==s?69.3:66):b=='up'?(i==s?73:75):69,ps=[-5.5,-2,2,5.5].map(a=>[x+a,y(a<0?-1:1)*(1-(Math.abs(a)==2?.5:0))+(Math.abs(a)==2?(y(-1)+y(1))/4:0)]).filter(a=>see(a[0])>(x>0?.12+.25*tf:.1));if(ps.length>1)line(ps.map(a=>on(a[0]+hx,a[1])),2.7,'#24100a')});
+const c0=neg?3:SM.includes(u)?-3.5:FR.includes(u)?3:0,mp=[-8,-4,0,4,8].filter(x=>see(x)>.1).map(x=>on(x+hx,41+c0*(1-(x/8)**2)*(.8-.35*tf)));line(mp,2.4,'#5e2216')};
 if(body){
+if(tf)turned();else{
 g.fillStyle=SH;g.beginPath();[[-44,8,0],[-38,-100,0],[38,-100,0],[44,8,0],[14,16,0],[-14,16,0]].forEach((p,i)=>{const q=P(p);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});g.fill();
 el([0,58,-10],33,38,'#2b140c');line([[0,34,0],[0,10,2]],18,'#94552f');el([0,13,4],13,5,'#94552f');el([0,56,4],26.5,33,SK);el([-27,56,-2],4,7,SK);
 g.save();const top=P([0,56,4]);g.beginPath();g.ellipse(top[0],top[1],27,33.5,0,0,7);g.clip();el([0,98,6],38,20,'#2b140c');g.restore();
 [-10,10].forEach(x=>{el([x+hx,60,25],2.7,3.3,'#24100a');const b=brow(u),o=Math.sign(x),y=i=>b=='down'?(i==o?69.3:66):b=='up'?(i==o?73:75):69;line([[x-5.5+hx,y(-1),25],[x+5.5+hx,y(1),25]],2.7,'#24100a')});
 line([[hx,56,29],[1+hx*1.2,50,31],[-1.5+hx*1.2,49.5,30]],1.6,'#7d4324');const c=neg?3:SM.includes(u)?-3.5:FR.includes(u)?3:0;g.strokeStyle='#5e2216';g.lineWidth=2.4;g.beginPath();const m1=P([-7+hx,41,26]),m2=P([7+hx,41,26]),mc=P([hx,41+c*1.6,28]);g.moveTo(m1[0],m1[1]);g.quadraticCurveTo(mc[0],mc[1],m2[0],m2[1]);g.stroke();
-}if(top){top.body=bk;g=top}
+}}if(top){top.body=bk;g=top}
 // arms and hands
 const J=pose(u,t,still),items=[];[[J.r,-1],[J.l,1]].forEach(([h,o])=>{const HC=o<0?'#f58a1f':'#3b86d8',HP=o<0?'#ffc98a':'#b5d8fb',OL=o<0?'#5a2500':'#0c2c52';const S=[42*o,0,0],a=52,b=52;let v=add(h.w,S,-1),d=Math.min(len(v),a+b-1);const e=nm(v);let pole=[o*.7,-1,-.25];pole=nm(add(pole,e,-dot(pole,e)));const ca=(a*a+d*d-b*b)/(2*a*d),E=add(add(S,e,a*ca),pole,a*Math.sqrt(Math.max(0,1-ca*ca)));
-items.push([-60,()=>{line([S,E],23,SD);line([S,E],20,SH)}],[Math.min(Z(E),Z(h.w))-6,()=>{line([E,h.w],15,OL);line([E,h.w],12.4,SK);line([E,mixv(E,h.w,.35)],19,SD);line([E,mixv(E,h.w,.35)],16.5,SH)}]);
-const nz=rotZ(h.n),face=nz>0,col=face?HP:HC,av=ps=>ps.reduce((s,p)=>s+Z(p),0)/ps.length;
+const hid=tf>.35&&o>0;if(hid&&h.w[1]<-80)return;if(hid){const lim=wide(40,0,19)-7,X=p=>P(p)[0],cut=(A,B)=>{if(X(A)>=lim)return A;if(X(B)<lim)return null;let a=0,b=1;for(let i=0;i<12;i++){const m=(a+b)/2;X(mixv(A,B,m))<lim?a=m:b=m}return mixv(A,B,b)},s1=cut(S,E),s2=s1?E:cut(E,h.w);
+if(s1)items.push([-60,()=>{line([s1,E],23,SD);line([s1,E],20,SH)}]);if(s2)items.push([Math.min(Z(E),Z(h.w))-6,()=>{line([s2,h.w],15,OL);line([s2,h.w],12.4,SK);if(s1){line([E,mixv(E,h.w,.35)],19,SD);line([E,mixv(E,h.w,.35)],16.5,SH)}}])}else items.push([-60,()=>{line([S,E],23,SD);line([S,E],20,SH)}],[Math.min(Z(E),Z(h.w))-6,()=>{line([E,h.w],15,OL);line([E,h.w],12.4,SK);line([E,mixv(E,h.w,.35)],19,SD);line([E,mixv(E,h.w,.35)],16.5,SH)}]);
+const nz=rotZ(h.n,YA),face=nz>0,col=face?HP:HC,av=ps=>ps.reduce((s,p)=>s+Z(p),0)/ps.length;
 const pal=[h.at(1,5,0),h.at(8,8,0),h.at(20,8,0),h.at(21,-1,0),h.at(18,-8.5,0),h.at(4,-6,0)];
 items.push([av(pal),()=>{g.beginPath();pal.forEach((p,i)=>{const q=P(p);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});g.closePath();g.strokeStyle=OL;g.lineWidth=7*HS;g.stroke();g.strokeStyle=g.fillStyle=col;g.lineWidth=4.4*HS;g.stroke();g.fill()}]);
 h.fin.forEach((f,i)=>{for(let s=2;s>=0;s--){const ps=[f[s],f[s+1]],sd=add(f[s+1],f[s],-1);items.push([av(ps)+.4,()=>{line(ps,8.2*HS,OL)}, 0],[av(ps)+.5,()=>{line(ps,5.8*HS,col);if(s)line([f[s-1],f[s]].map((p,j)=>j?p:mixv(f[s],p,.25)),5.8*HS,col);else line([h.at(17,7.5-5*i,0),f[0]],5.4*HS,col)}])}});
@@ -211,8 +234,8 @@ items.sort((a,b)=>a[0]-b[0]).forEach(i=>i[1]());
 if(u=='d/dog'&&J.r.fin[1][3]&&(()=>{const m=(t%comp(u).total)-.45,k=comp(u).ks;return[2,5].some(i=>still?Math.abs(m-k[i].t)<.01:m>=k[i].t-.06&&m<k[i].t+.3)||(!arrow&&[2,5].some(i=>Math.abs(m-k[i].t)<.01))})()){const p=P(J.r.at(16,16,14));[-.9,-.35,.2].forEach(a=>{[[5,'#fff'],[2.6,'#d1003f']].forEach(([w,c])=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(p[0]+Math.cos(a)*7,p[1]+Math.sin(a)*7);g.lineTo(p[0]+Math.cos(a)*17,p[1]+Math.sin(a)*17);g.stroke()})})}
 if(neg){const a=[[-20,98,20],[-10,101,24],[0,102,25],[10,101,24],[20,98,20]].map(P);[[5.5,'#fff'],[2.6,'#d1003f']].forEach(([w,c])=>{g.strokeStyle=g.fillStyle=c;g.lineWidth=w;g.beginPath();a.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();[[a[0],-1],[a[4],1]].forEach(([p,o])=>{g.beginPath();g.moveTo(p[0]+o*7,p[1]+2);g.lineTo(p[0]-o*1,p[1]-5);g.lineTo(p[0]-o*1,p[1]+6);g.closePath();g.fill();if(w>5)g.stroke()})})}
 // arrows: the path each hand travels; a repeated movement gets a head at both ends
-if(!arrow||zoom||u=='y/you'||u=='d/dog'||u=='h/how')return;const cc=comp(u),K=cc.ks,same=(a,b)=>JSON.stringify(a)==JSON.stringify(b),now=(t%cc.total)-.45,rep=K.length>3&&(K.length==4||now<K[3].t)&&same(K[0].r,K[2].r)&&same(K[1].r,K[3].r),round=ROUND.includes(u),noisy=round||u=='s/spell'||u=='h/how';let from=0,stop=cc.end;if(rep)stop=K[1].t;else if(!noisy){const m=now;let i=0;while(i<K.length-2&&K[i+1].t<=m)i++;if(m>cc.end+.3)return;from=K[i].t;stop=K[i+1].t}
-['r','l'].forEach(sd=>{const ck=u+'|'+sd+'|'+from+'|'+stop;let pt=paths.get(ck),N;if(pt===undefined){pt=(()=>{N=26;let pt=[];for(let i=0;i<=N;i++){const h=pose(u,.45+from+(stop-from)*i/N*.999)[sd];pt.push(P(noisy?h.at(16,0,0):h.fin[1][3]))}
+if(!arrow||zoom||(side(u)&&tf<1)||u=='y/you'||u=='d/dog'||u=='h/how')return;const cc=comp(u),K=cc.ks,same=(a,b)=>JSON.stringify(a)==JSON.stringify(b),now=(t%cc.total)-.45,rep=K.length>3&&(K.length==4||now<K[3].t)&&same(K[0].r,K[2].r)&&same(K[1].r,K[3].r),round=ROUND.includes(u),noisy=round||u=='s/spell'||u=='h/how';let from=0,stop=cc.end;if(rep)stop=K[1].t;else if(!noisy){const m=now;let i=0;while(i<K.length-2&&K[i+1].t<=m)i++;if(m>cc.end+.3)return;from=K[i].t;stop=K[i+1].t}
+['r','l'].forEach(sd=>{const ck=u+'|'+YA+'|'+sd+'|'+from+'|'+stop;let pt=paths.get(ck),N;if(pt===undefined){pt=(()=>{N=26;let pt=[];for(let i=0;i<=N;i++){const h=pose(u,.45+from+(stop-from)*i/N*.999)[sd];pt.push(P(noisy?h.at(16,0,0):h.fin[1][3]))}
 let L=0;for(let i=1;i<=N;i++)L+=Math.hypot(pt[i][0]-pt[i-1][0],pt[i][1]-pt[i-1][1]);if(L<9)return null;
 const loop=round;if(loop){const turn=K.length>7?.5:1;N=Math.round(N*.82*turn);pt=pt.slice(0,N+1)}
 const xs=pt.map(p=>p[0]),ys=pt.map(p=>p[1]),mx=(Math.min(...xs)+Math.max(...xs))/2,my=(Math.min(...ys)+Math.max(...ys))/2,ext=Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys)),want=loop?32:26;if(ext<want)pt=pt.map(p=>[mx+(p[0]-mx)*want/ext,my+(p[1]-my)*want/ext]);
@@ -222,7 +245,7 @@ const far=(e,st)=>{let i=e;while(i+st>=0&&i+st<=N&&Math.hypot(pt[i][0]-pt[e][0],
 path(6,'#fff');head(pt[N],far(N,-1),4,'#fff');if(rep&&u!='d/dollar')head(pt[0],far(0,1),4,'#fff');path(2.8,c);head(pt[N],far(N,-1),0,c);if(rep&&u!='d/dollar')head(pt[0],far(0,1),0,c)})};
 // the distinct poses of a sign, at most four, as times to draw
 const steps=u=>{const c=comp(u),seen=new Set,o=[];c.ks.forEach((k,i)=>{const j=JSON.stringify(G[u][i].slice(0,2));if(!seen.has(j)){seen.add(j);o.push(k.t+.45)}});return o.length<5?o:[0,1,2,3].map(i=>o[Math.round(i*(o.length-1)/3)])};
-const rotZ=n=>n[2]*Math.cos(YA)-n[0]*Math.sin(YA)+n[1]*.25;
+const rotZ=(n,YA)=>n[2]*Math.cos(YA)-n[0]*Math.sin(YA)+n[1]*.25;
 // signs drafted at run time: check every value before it can reach the drawing code
 const okDir=v=>typeof v=='string'?/^[udfblr]{1,3}$/.test(v)&&len([...v].reduce((a,c)=>add(a,AX[c]),[0,0,0]))>.1:Array.isArray(v)&&v.length==3&&v.every(Number.isFinite)&&len(v)>.1;
 const okHand=h=>Array.isArray(h)&&h.length==7&&Object.hasOwn(H,h[0])&&h.slice(1,4).every(Number.isFinite)&&Math.abs(h[1])<=75&&h[2]>=-60&&h[2]<=100&&h[3]>=8&&h[3]<=90&&['t','i','h','p','w'].includes(h[4])&&okDir(h[5])&&okDir(h[6])&&Math.abs(dot(dir(h[5]),dir(h[6])))<.9;
@@ -248,4 +271,4 @@ const h=n/100|0,rest=n%100;G[u]=h?[...seq([o('N'+h,-18),.4,.2],[o('C',-24,0,[.5,
 const dig=d=>{const u='num/d'+d;if(!G[u]){const k=['N'+d,-26,0,46,'p','u',d?'f':[.9,0,.42]];G[u]=[[k,0,.4],[k,0,.4]]}return u};
 // $1 to $9: the number, palm out, twisted to face the signer
 const usd=d=>{const u='num/usd'+d;if(!G[u]){const k=n=>['N'+d,-26,0,46,'p','u',n];G[u]=[[k([.3,0,.95]),0,.4],[k([.3,0,.95]),0,.4],[k('b'),0,.28],[k('b'),0,.4]]}return u};
-return{rest,brow,setBrow,ask,browIcon,draw,steps,num,dig,usd,add:add_,shapes:Object.keys(H),has:u=>!!G[u],G,time:u=>comp(u)}})();
+return{rest,side,brow,setBrow,ask,browIcon,draw,steps,num,dig,usd,add:add_,shapes:Object.keys(H),has:u=>!!G[u],G,time:u=>comp(u)}})();

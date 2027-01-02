@@ -67,8 +67,18 @@ header{background:var(--field);color:var(--fink);padding-bottom:0!important;over
 <section id="run" hidden><h2>Word after word</h2>
 <p style="margin-top:8px">Press Play and copy the signer, word after word. To test yourself, set the signer to appear after a moment.</p>
 <p class="key"><b>Orange</b> is your writing hand, <b style="background:#7db6f0">blue</b> is the other. Arrows show the way to move.</p>
-<div class="row" style="justify-content:center;margin-top:16px"><button id="rback">Back</button><button class="go" id="rplay">Play</button><button id="rnext">Next</button></div>
-<div class="card" id="rcard"></div>
+<style>
+.full{overflow:hidden}.full #stage{position:fixed;inset:0;z-index:50;background:var(--tint);color:var(--ink);padding:2.5vmin 4vw;padding:max(2.5vmin,env(safe-area-inset-top)) 4vw max(2.5vmin,env(safe-area-inset-bottom));display:grid;grid-template-rows:minmax(0,1fr) auto;gap:12px}
+.full #stage>.row{order:2;margin:0!important}.full #rcard{margin:0;padding:0;min-height:0;border-radius:0;overflow:auto;gap:1.4vmin}
+.full #rcard .big{font-size:clamp(36px,7vw,110px)}.full #rcard .mid{font-size:clamp(17px,2.3vw,34px);line-height:1.35}.full #rcard .brow{font-size:clamp(17px,1.9vw,28px)}.full #rcard .watch{display:none}
+.full #rcard .sg{max-width:none;width:min(92vw,46vh);height:auto}
+@media(min-aspect-ratio:1/1){.full #rcard{grid-template-columns:min(50vw,82vh) minmax(0,1fr);grid-template-rows:1fr repeat(6,auto) 1fr;column-gap:4vw;align-content:stretch;justify-items:start;text-align:left}.full #rcard>*{grid-column:2}.full #rcard>.soft:first-child{align-self:end}.full #rcard>.sg{grid-column:1;grid-row:1/9;width:100%;align-self:center}.full #rcard .poses{justify-content:start}.full #rcard .brow{justify-self:start}}
+@media(max-aspect-ratio:1/1){.full #rcard .sg{width:min(92vw,40vh)}.full #rcard .poses{max-width:min(440px,52vh)}.full #rcard .poses figure{max-width:13vh}}
+@media(max-width:480px){.full #stage>.row{gap:6px;flex-wrap:nowrap}.full #stage>.row button{padding:8px 15px}}
+@media(min-aspect-ratio:1/1) and (max-height:520px){.full #rcard{grid-template-columns:min(50vw,74vh) minmax(0,1fr)}.full #rcard .poses{display:none}.full #rcard .big{font-size:36px}.full #rcard .mid{font-size:16px}}
+</style>
+<div id="stage"><div class="row" style="justify-content:center;margin-top:16px"><button id="rback">Back</button><button class="go" id="rplay">Play</button><button id="rnext">Next</button><button id="rfull">Full screen</button></div>
+<div class="card" id="rcard"></div></div>
 <div class="opts"><label>Which words<select id="rpool"><option value="sofar">This day and all before it</option><option value="day">This day only</option><option value="mine">Words I added</option></select></label>
 <label>Time per word<select id="rpace"><option value="10">10 seconds</option><option value="7" selected>7 seconds</option><option value="5">5 seconds</option><option value="3">3 seconds</option></select></label>
 <label>Order<select id="rorder"><option value="mix">Shuffled</option><option value="day">Day by day</option></select></label>
@@ -176,7 +186,7 @@ const D=[
 ['Sorry','s/sorry','Fist rubs a circle on your chest.']],
 [['DEAF YOU?','Are you Deaf?','01/deaf-you'],['YOU LEARN SIGN, WHY?','Why are you learning sign?','01/you-learn-sign-why'],['YOUR TEACHER, WHO?','Who is your teacher?','01/your-teacher-who']]],
 ['Where you live and work','Practise spelling your city and your workplace until they flow.',[
-['Live','l/live','Both hands with thumbs up slide up the front of your body.'],
+['Live (in a place)','l/live','Both hands with thumbs up slide up the front of your body.'],
 ['City','c/city','Fingertips touch like a roof. Tap a few times, shifting sideways, for many roofs.'],
 ['From','f/from','Hooked index finger starts at the other upright index finger and pulls back toward you.'],
 ['Work','w/work','Two fists, palms down. Tap one wrist on top of the other twice.'],
@@ -257,6 +267,7 @@ const D=[
 ['Come','c/come','Both index fingers point out, then swing back toward you.']],
 [['YOU GO SCHOOL YOU?','Do you go to school?','03/you-go-school-you-1'],['YOU FINISH WORK, WHEN?','When do you finish work?']]],
 ['Food and drink','Practise these at the table tonight.',[
+['Food / eat','f/food','Pinch your fingertips to your thumb and tap them to your mouth twice. For eat, one tap is often enough.'],
 ['Water','w/water','Three fingers up like a W, index finger taps your chin.'],
 ['Milk','m/milk','Squeeze your fist open and closed.'],
 ['Drink','d/drink','Tip a cup to your mouth.'],
@@ -323,7 +334,7 @@ const LAST=D.length-1;
 const S=D.flatMap((d,i)=>d[2].map(s=>({d:i,w:s[0],u:s[1],h:s[2]})));
 const BY=Object.fromEntries(S.map(s=>[s.u,s])),fig=(u,c='',neg='')=>`<canvas ${neg&&'data-neg="1"'} class="sg ${c}" width="440" height="440" data-u="${u}" role="img" aria-label="Animated signer showing ${esc(BY[u].w)}"></canvas>`,
 strip=(u,c='',neg='')=>SIGNER.steps(u).length<2?'':`<div class="poses ${c}">${SIGNER.steps(u).map((t,i)=>`<figure><canvas width="260" height="260" data-u="${u}" data-s="${t}" ${neg&&'data-neg="1"'} aria-hidden="true"></canvas><figcaption>${i+1}</figcaption></figure>`).join('')}</div>`;
-const brow=(u,c='')=>browIs(SIGNER.brow(u),c),browIs=(b,c='')=>`<p class="brow ${c}">${SIGNER.browIcon(b)}Eyebrows ${b}</p>`;
+const brow=(u,c='')=>browIs(SIGNER.brow(u),c)+(SIGNER.side(u)?`<p class="soft ${c}">Shown from the side. You still face the person.</p>`:''),browIs=(b,c='')=>`<p class="brow ${c}">${SIGNER.browIcon(b)}Eyebrows ${b}</p>`;
 const L={A:'Fist, thumb resting along the side.',B:'Four fingers straight up together, thumb folded across the palm.',C:'Hand curved like a C.',D:'Index finger up, the other fingertips meet the thumb.',E:'Fingers curled down, thumb tucked under the fingertips.',F:'Index finger and thumb touch, the other three up and spread.',G:'Index finger and thumb point sideways, a small gap between.',H:'Index and middle fingers together, pointing sideways.',I:'Fist with the little finger up.',J:'Make I, then draw a J in the air with the little finger.',K:'Index and middle up in a V, thumb between them.',L:'Index finger up, thumb out, an L.',M:'Thumb tucked under three fingers.',N:'Thumb tucked under two fingers.',O:'All fingertips meet the thumb in an O.',P:'K, tipped so it points down.',Q:'G, tipped so it points down.',R:'Index and middle fingers crossed.',S:'Fist, thumb across the front of the fingers.',T:'Fist, thumb between index and middle fingers.',U:'Index and middle fingers up, together.',V:'Index and middle fingers up, spread.',W:'Index, middle and ring fingers up, spread.',X:'Index finger up and hooked.',Y:'Thumb and little finger out, the rest folded.',Z:'Draw a Z in the air with your index finger.'};
 const T=[
 ['HEY, YOU NAME?','Hi, what\'s your name?','02/hey-what-name-you',s=>[`HEY. MY NAME ${s.n}`,'Hi. My name is …'],'Now ask them the same: YOUR NAME?'],
@@ -371,7 +382,7 @@ const draw=()=>{const a=letters();if(!a.length){$('scard').innerHTML='<p class="
 $('scard').innerHTML=`<p class="big">${a[at]}</p>${hand(a[at])}<p class="mid">${L[a[at]]||cap(DG[a[at]])+'. Palm faces out.'}</p>${/^\d{1,3}$/.test($('word').value.trim())?'<p class="soft">This is digit by digit, like in a phone number. To count things, use the number\'s own sign below.</p>':''}${jumps()}<div class="strip">${a.map((c,i)=>`<button data-l="${i}" aria-pressed="${i==at}" aria-label="Letter ${i+1}, ${c}">${hand(c)}<span>${c}</span></button>`).join('')}</div>`;stills()};
 // find signs in what was typed: the longest phrase first, then single words
 const norm=t=>t.toLowerCase().replace(/\$\s*(\d[\d,]*)(?:\.(\d\d))?/g,(m,a,c)=>{a=a.replace(/,/g,'');return (/^[1-9]$/.test(a)?` usd${a} `:` ${a} dollars `)+(c&&+c?` ${+c} `:'')}).replace(/\b([1-9])\s+(dollars?|bucks?)\b/g,' usd$1 ').replace(/[\u2019']/g,'').replace(/\b(do|does|did) not\b|\b(doesnt|didnt)\b/g,'dont').replace(/(\d),(?=\d{3})/g,'$1').replace(/\d[\d\s().-]{5,}\d/g,p=>p.replace(/\D/g,'').length>6?p.replace(/\D/g,''):p).replace(/[^a-z0-9]+/g,' ').trim();
-const FIND={};S.forEach(x=>x.w.replace(/\(to sign\)/,'').split(/[\/,()]/).map(norm).filter(Boolean).forEach(w=>FIND[w]??=x.u));
+const FIND={};S.forEach(x=>x.w.replace(/\((to sign|in a place)\)/,'').split(/[\/,()]/).map(norm).filter(Boolean).forEach(w=>FIND[w]??=x.u));
 Object.entries({'h/hey':'hello','i/ix':'i,me,myself','y/you':'you,u','m/my':'mine','y/your':'yours','t/thankyou':'thanks,thank','a/again':'repeat','s/slow':'slowly','u/understand':'understood','s/sign':'signs,signing,sign language','l/learn':'learning,learned','s/spell':'fingerspell,spelling','l/live':'living','c/city':'town,community','w/work':'job,working','s/small':'little','b/big':'large','m/mom':'mother,mommy,mum,mama','d/dad':'father,daddy,papa','c/child':'children,kid,kids','h/have':'has','m/marriage':'marriage,marry','d/dont-like':'dislike','d/dollar':'dollar,bucks,buck','f/favorite':'favourite','h/hungry':'hunger','b/bathroom':'toilet,restroom','t/think':'thinking','g/grandma':'grandmother','g/grandpa':'grandfather','w/week':'weeks','p/past':'ago','f/finish':'done,finished,already','c/cardrive':'driving','s/store':'shop','s/sleep':'sleeping,asleep','b/brushteeth':'toothbrush,brush my teeth,brush your teeth','h/hurt':'pain,ouch','c/cry':'crying','a/angry':'mad','h/hamburger':'burger','c/cookie':'biscuit','m/man':'men','w/woman':'women','c/cost':'price','s/shoes':'shoe','e/excuse':'excuse','h/hearing':'hearing person','s/student':'pupil','w/wash':'washing','g/go':'going','c/come':'coming','l/love':'loves','a/ask':'asking'}).forEach(([u,l])=>l.split(',').forEach(w=>FIND[w]??=u));
 ['know','like','want'].forEach(w=>FIND['not '+w]=FIND['dont '+w]);FIND.dont=FIND.not;
 const NO=['dont','not','isnt','arent','wasnt','havent','hasnt','never'];
@@ -432,7 +443,7 @@ const CHECK=w=>`${PROMPT(w).split('First settle the real sign')[0]}
 YOUR JOB NOW is different: act as a strict checker of a drawing someone else made for this sign. Do not assume it is right.
 Their written how-to: ${JSON.stringify(st.mine[w].how)}
 Their steps: ${JSON.stringify(st.mine[w].steps)}
-${pics?'The picture shows their distinct poses in order, numbered. The signer faces you: orange is the right (main) hand, blue the left. The light shade is the palm side of a hand, the strong shade is the back.':''}
+${pics?'The picture shows their distinct poses in order, numbered. '+(SIGNER.side(u)?'The signer is turned to face the right of the picture, so you see the sign from the side':'The signer faces you')+': orange is the right (main) hand, blue the left. The light shade is the palm side of a hand, the strong shade is the back.':''}
 1. Establish how the sign is really made, from a written description if you can search. 2. Compare handshape, location, palm direction, movement and number of hands. Look at the picture for hands in the wrong place, facing the wrong way, not touching where they should, or passing through the head or each other. Ignore small drawing roughness and accepted regional variants.
 Return only JSON: {"ok":true} if a fluent signer would recognise it as this sign, or {"ok":false,"problem":"one short plain sentence","how":"corrected how-to","steps":[corrected STEP list]}. Leave out steps if you cannot give a correct version.`;
 const check=async w=>{const m0=st.mine[w];if(!m0||!ask)return;job[w]='busy';
@@ -475,7 +486,12 @@ $('toabc').onclick=()=>{go('abcs');$('tabs').scrollIntoView()};
 const lefty=()=>{document.body.classList.toggle('left',!!st.left);$('lefty').setAttribute('aria-checked',!!st.left)};
 $('lefty').onclick=()=>{st.left=!st.left;save();lefty()};lefty();
 let R=[],ri=0,rt=0,rh=0,rOn=false,rSee=false;
-const rdraw=()=>{const c=R[ri];$('rcard').innerHTML=`<p class="soft">Word ${ri+1} of ${R.length}, from ${dt(c.d).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</p><p class="big">${c.w}</p>${fig(c.u,rSee?'':'hid')}${strip(c.u,rSee?'':'hid')}<p class="mid" style="min-height:3em">${rSee?c.h:''}</p>${brow(c.u,rSee?'':'hid')}${c.mine?draft(c.u):''}${vid(c.u,WT,'watch')}`;stills()};
+// full screen: the real thing where the browser allows it, otherwise the stage fills the window
+const root=document.documentElement,isFull=()=>root.classList.contains('full'),sharp=()=>{const c=$('rcard').querySelector('.sg');if(c&&isFull())c.width=c.height=900};
+const setFull=v=>{if(v==isFull())return;root.classList.toggle('full',v);$('rfull').textContent=v?'Exit':'Full screen';if(v){sharp();try{const q=$('stage').requestFullscreen&&$('stage').requestFullscreen();q&&q.catch(()=>{})}catch(e){}}else{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});$('rfull').scrollIntoView({block:'center'})}};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)setFull(false)});
+document.addEventListener('keydown',e=>{if(!isFull()||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key;if(k=='Escape')setFull(false);else if(k=='ArrowRight')rstep(1);else if(k=='ArrowLeft')rstep(-1);else if(k==' '&&!(e.target.closest&&e.target.closest('button')))$('rplay').click();else return;e.preventDefault()});
+const rdraw=()=>{const c=R[ri];$('rcard').innerHTML=`<p class="soft">Word ${ri+1} of ${R.length}, from ${dt(c.d).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</p><p class="big">${c.w}</p>${fig(c.u,rSee?'':'hid')}${strip(c.u,rSee?'':'hid')}<p class="mid" style="min-height:3em">${rSee?c.h:''}</p>${brow(c.u,rSee?'':'hid')}${c.mine?draft(c.u):''}${vid(c.u,WT,'watch')}`;sharp();stills()};
 const rstop=()=>{rOn=false;clearTimeout(rt);clearTimeout(rh);$('rplay').textContent='Play'};
 const rshow=()=>{if(!R.length)return;clearTimeout(rt);clearTimeout(rh);const h=$('rhow').value,ms=$('rpace').value*1000;rSee=h=='now'||(h=='late'&&!rOn);rdraw();if(!rOn)return;
 if(h=='late')rh=setTimeout(()=>{rSee=true;rdraw()},ms*.45);rt=setTimeout(()=>rstep(1),ms)};
@@ -483,7 +499,7 @@ const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],
 const rstep=n=>{if(!R.length)return;ri+=n;if(ri>=R.length){ri=0;if($('rorder').value=='mix')mix(R)}if(ri<0)ri=R.length-1;rshow()};
 const rload=()=>{rstop();{const p=$('rpool').value;R=p=='mine'?mine():S.concat(p=='day'?[]:mine()).filter(s=>p=='day'?words(day).includes(s):s.d<=day)}if(!R.length){$('rcard').innerHTML='<p class="big">Nothing here yet</p><p class="mid">In Spell, look up a word, have it drawn, then add it to practice.</p>';return}if($('rorder').value=='mix')mix(R);ri=0;rshow()};
 $('rplay').onclick=()=>{if(!R.length)return;if(rOn){rstop();return}rOn=true;$('rplay').textContent='Pause';rshow()};
-$('rnext').onclick=()=>rstep(1);$('rback').onclick=()=>rstep(-1);
+$('rfull').onclick=()=>setFull(!isFull());$('rnext').onclick=()=>rstep(1);$('rback').onclick=()=>rstep(-1);
 $('rpool').onchange=$('rorder').onchange=rload;$('rpace').onchange=$('rhow').onchange=rshow;
 $('rcard').onclick=e=>{if(e.target.closest('a'))rstop()};
 const W='cat,mom,home,book,music,pizza,coffee,snow,happy,river,jazz,quick,lemon,guitar,movie,taxi,friday,zebra,winter,garden'.split(',');
